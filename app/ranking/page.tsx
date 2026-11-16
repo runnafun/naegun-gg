@@ -1,3 +1,5 @@
+import {halloweenRankMap} from '@/app/lib/halloween/server';
+import {rankArtwork} from '@/app/lib/halloween/catalog';
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import {getFrameMap} from "@/app/lib/naegun-shop-db";
@@ -58,6 +60,8 @@ export default async function RankingPage() {
 
   const ngFrames=await getFrameMap(liveRows.slice(0,50).map(row=>row.puuid));
 
+  const rankStyles=await halloweenRankMap(liveRows.slice(0,50).map(r=>r.userId));
+  const halloweenPuuids=new Set(liveRows.filter(r=>rankStyles.has(r.userId)).map(r=>r.puuid));
   const users: RankingUser[] = liveRows.slice(0, 50).map((row) => {
     const display = byPuuid.get(row.puuid) ??
       byRiotId.get(riotId(row.gameName, row.tagLine));
@@ -71,6 +75,7 @@ export default async function RankingPage() {
       summonerName: display?.summonerName ?? `${row.gameName}#${row.tagLine}`,
       profileIcon: display?.profileIcon ?? row.profileIcon,
       internalRank: row.rankDisplay,
+      internalRankImage:rankArtwork(row.rankDisplay.charAt(0),halloweenPuuids.has(row.puuid)),
       soloTier: display?.soloTier ?? row.soloTier,
       mostChampions: display?.mostChampions ?? [],
       winRate: row.winRate,

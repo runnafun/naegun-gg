@@ -110,11 +110,13 @@ export default function TeamBuilder({
     );
   };
 
+  const [expanded,setExpanded]=useState(false);
   useEffect(() => {
+    if(!expanded)return;
     load().catch((error) =>
       setMessage(error.message),
     );
-  }, [code]);
+  }, [code,expanded]);
 
   const calculate = async () => {
     setLoading(true);
@@ -273,6 +275,7 @@ export default function TeamBuilder({
     };
   }, [blue, red, result]);
 
+  if(!expanded)return <button type="button" onClick={()=>setExpanded(true)}>자동 배정 도구 열기</button>;
   return (
     <section className="team-builder">
       <div className="team-toolbar">

@@ -6,6 +6,7 @@ export async function GET(request:Request){
   const auth=await requireAdmin(request);
   if(!auth.ok)return NextResponse.json({ok:false,error:"ADMIN_REQUIRED"},{status:auth.status});
   try{
+    if(new URL(request.url).searchParams.get("only")==="scrims")return NextResponse.json({scrims:await prisma.scrim.findMany({take:12,orderBy:{createdAt:"desc"},select:{id:true,code:true,type:true,status:true,startAt:true,_count:{select:{participants:true}}}})},{headers:{"Cache-Control":"no-store"}});
     const [registered,active,open,selection,running,finished,notices,latestScrims,latestLogs,noticeRows,settled,sent]=await Promise.all([
       prisma.user.count(),prisma.user.count({where:{status:"ACTIVE"}}),
       prisma.scrim.count({where:{status:"OPEN"}}),prisma.scrim.count({where:{status:"TEAM_SELECTION"}}),

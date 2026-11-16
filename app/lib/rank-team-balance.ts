@@ -1,3 +1,4 @@
+import {MAX_SHIELDS} from "@/app/lib/rank-config";
 import { tierToAbsoluteLp, adjustedAbsoluteLp, type BalanceTier } from "./balance-lp";
 
 export const LANES = [
@@ -49,7 +50,7 @@ const r2 = (n: number) =>
 
 /** 과거 호환용: 순위 방패/보호 게이지를 팀 전력으로 쓰지 않음. */
 export function rankScore(progress: number) {
-  return Math.max(0, Math.min(100, Math.max(0, Math.min(102, progress)) / 102 * 100));
+  return Math.max(0, Math.min(100, Math.max(0, Math.min(MAX_SHIELDS, progress)) / MAX_SHIELDS * 100));
 }
 
 export function ratePlayer(p: RankPlayer): RankRatedPlayer {

@@ -571,3 +571,8 @@
     flex-basis: 26px !important;
   }
 }
+
+/* Keep the rank artwork and progress on one line, without a duplicate rank letter. */
+.ranking-cell.ranking-internal-rank{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ranking-internal-rank .ranking-rank-image{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+.ranking-internal-rank .ranking-rank-progress{display:block;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}

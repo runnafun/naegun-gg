@@ -62,3 +62,12 @@ data.json
 venv/
 __pycache__/
 *.zip
+
+# local backups (not for git)
+.lotocard-backups/
+.halloween-backups/
+.draft-backups/
+.manual-result-backups/
+.scrim-ops-backups/
+rank_ui_backups/
+h origin main

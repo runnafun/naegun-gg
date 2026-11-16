@@ -4,7 +4,7 @@ import { requireAdmin } from "@/app/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ code: string }> };
-const TERMINABLE_STATUSES = ["OPEN", "CLOSED", "TEAM_SELECTION", "IN_PROGRESS"];
+const TERMINAL_STATUSES = ["CANCELLED", "DELETED"]; // NAEGUN_ADMIN_FORCE_END_V2
 const response = (error: string, status: number) =>
   NextResponse.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -31,15 +31,8 @@ export async function GET(request: NextRequest, context: Context) {
   const state = await loadState(code);
   if (!state) return response("내전을 찾을 수 없습니다.", 404);
   const { scrim, rankSettlement, trackerSets, rewards, gameRecords } = state;
-  const eligible = TERMINABLE_STATUSES.includes(scrim.status) && !scrim.finishedAt &&
-    rankSettlement === 0 && trackerSets === 0 && rewards === 0 && gameRecords === 0;
-  const blockReason = !TERMINABLE_STATUSES.includes(scrim.status) ?
-    `현재 DB 상태가 ${scrim.status}이므로 기록 없이 종료할 수 없습니다.` :
-    scrim.finishedAt ? "완료 처리된 내전은 기록 없이 강제 종료할 수 없습니다." :
-    rankSettlement > 0 ? "기존 정산 내역이 있어 강제 종료할 수 없습니다." :
-    trackerSets > 0 ? "이미 수집된 트래커 세트가 있어 강제 종료할 수 없습니다." :
-    rewards > 0 ? "이미 지급된 GG코인이 있어 강제 종료할 수 없습니다." :
-    gameRecords > 0 ? "이미 생성된 경기 기록이 있어 강제 종료할 수 없습니다." : null;
+  const eligible = !TERMINAL_STATUSES.includes(scrim.status);
+  const blockReason = eligible ? null : `이미 ${scrim.status} 상태인 내전입니다.`;
   return NextResponse.json({ ok: true, code, type: scrim.type, status: scrim.status, eligible, blockReason,
     checks: { rankSettlement, trackerSets, rewards, gameRecords },
   }, { headers: { "Cache-Control": "no-store" } });
@@ -62,10 +55,10 @@ export async function POST(request: NextRequest, context: Context) {
       const scrim = await tx.scrim.findUnique({ where: { code },
         select: { id: true, code: true, type: true, status: true, finishedAt: true } });
       if (!scrim) throw new Error("NOT_FOUND");
-      if (!TERMINABLE_STATUSES.includes(scrim.status) || scrim.finishedAt) throw new Error("NOT_TERMINABLE");
+      if (TERMINAL_STATUSES.includes(scrim.status)) return { code, status: scrim.status, already: true };
       // 조건부 갱신. 다른 관리자나 정산 작업과 충돌하면 롤백한다.
       const lock = await tx.scrim.updateMany({
-        where: { id: scrim.id, status: scrim.status, finishedAt: null },
+        where: { id: scrim.id, status: scrim.status },
         data: { status: "CANCELLED" },
       });
       if (lock.count !== 1) throw new Error("STATUS_CHANGED");
@@ -75,27 +68,25 @@ export async function POST(request: NextRequest, context: Context) {
         tx.walletTransaction.count({ where: { scrimId: scrim.id } }),
         tx.game.count({ where: { scrimId: scrim.id } }),
       ]);
-      if (rankSettlement || trackerSets || rewards || gameRecords) throw new Error("EXISTING_RESULTS_OR_REWARDS");
+      // Existing records are retained and do not prevent administrator cancellation.
       await tx.adminAuditLog.create({ data: {
         adminId: admin.user.id,
-        action: "SCRIM_FORCE_CANCEL_UNTRACKED",
+        action: "SCRIM_FORCE_CANCEL_UNTRACKED", // preserve existing audit consumers
         targetType: "Scrim", targetId: scrim.id,
-        beforeData: { code, status: scrim.status },
+        beforeData: { code, status: scrim.status, rankSettlement, trackerSets, rewards, gameRecords },
         afterData: { code, status: "CANCELLED", settlement: false, rankedPoints: false, ggCoins: false },
         reason,
       } });
-      return { code, status: "CANCELLED" as const };
+      return { code, status: "CANCELLED" as const, already: false };
     }, { maxWait: 10000, timeout: 20000 });
     return NextResponse.json({ ok: true, ...result,
-      message: `${code} 기록 없이 강제 종료 완료. 승패·랭크 점수·GG코인은 지급하지 않았습니다.`,
+      message: result.already ? `${code}은 이미 ${result.status} 상태입니다.` : `${code} 관리자 강제 종료 완료. 이번 요청의 추가 정산은 없으며, 기존 경기 기록·점수·코인 지급 내역은 유지됩니다.`,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const kind = error instanceof Error ? error.message : "";
     if (kind === "NOT_FOUND") return response("내전을 찾을 수 없습니다.", 404);
     if (kind === "NOT_TERMINABLE" || kind === "STATUS_CHANGED")
       return response("이미 종료됐거나 상태가 변경됐습니다. 페이지를 새로고침해 주세요.", 409);
-    if (kind === "EXISTING_RESULTS_OR_REWARDS")
-      return response("기존 경기 기록·트래커 수집·정산·지급 내역이 있어 강제 종료할 수 없습니다.", 409);
     console.error("SCRIM_FORCE_END", error);
     return response("강제 종료 처리에 실패했습니다. 서버 로그를 확인해 주세요.", 500);
   }

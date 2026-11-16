@@ -19,8 +19,8 @@ function WinRateCircle({
         className="profile-result-winrate-circle"
         style={{
           background: `conic-gradient(
-            #df1f33 0 ${value}%,
-            #2389df ${value}% 100%
+            #2389df 0 ${value}%,
+            #df1f33 ${value}% 100%
           )`,
         }}
       >
@@ -55,6 +55,15 @@ function getChampionSplashUrl(
 export default function ProfileSummary({
   profile,
 }: Props) {
+  const scrimMatches=profile.matches.filter(match=>match.queueId===0&&match.queue==='내전');
+  const scrimCounts=new Map<string,{name:string;image:string;games:number}>();
+  for(const match of scrimMatches){
+    if(!match.champion||match.champion==='알 수 없음')continue;
+    const key=match.championImage;
+    const row=scrimCounts.get(key)??{name:match.champion,image:match.championImage,games:0};
+    row.games++;scrimCounts.set(key,row);
+  }
+  const scrimMost=[...scrimCounts.values()].sort((a,b)=>b.games-a.games).slice(0,3);
   const soloMostChampions =
     profile.soloMostChampions ??
     profile.mostChampions;
@@ -215,25 +224,15 @@ export default function ProfileSummary({
         </div>
 
 
-        {/* 내전랭크 모스트 */}
         <div className="profile-result-summary-item">
-
-          <span className="profile-summary-label">
-            내전랭크 모스트
-          </span>
-
-          <div className="profile-summary-content">
-
-            <div className="profile-result-most-list">
-              <span className="profile-most-empty">
-                - 없음
-              </span>
-            </div>
-
-          </div>
-
+          <span className="profile-summary-label" title="프로필에 불러온 최근 내전 세트 기록 기준">내전랭크 모스트</span>
+          <div className="profile-summary-content"><div className="profile-result-most-list">
+            {scrimMost.length?scrimMost.map(champion=><div key={champion.image} className="profile-result-most">
+              <div className="profile-result-most-image"><img src={champion.image} alt={champion.name} title={champion.name}/></div>
+              <strong>{champion.games}게임<br/>{Math.round(champion.games/scrimMatches.length*100)}%</strong>
+            </div>):<span className="profile-most-empty">- 없음</span>}
+          </div></div>
         </div>
-
 
         {/* 자주가는 라인 */}
         <div className="profile-result-summary-item">

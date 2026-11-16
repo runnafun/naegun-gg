@@ -7,6 +7,7 @@ export type RankingUser = {
   summonerName: string;
   profileIcon: string;
   internalRank: string;
+  internalRankImage?: string;
   soloTier: string;
   mostChampions: string[];
   winRate: number | null;

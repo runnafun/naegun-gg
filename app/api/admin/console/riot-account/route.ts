@@ -93,32 +93,6 @@ export async function POST(request: Request) {
   }
   if (!riot.puuid || !riot.gameName || !riot.tagLine) return result("Riot API에서 계정 식별 정보를 가져오지 못했습니다.", 502);
 
-  // NAEGUN_RIOT_ACTIVE_GUARD_V16
-  // Riot ID의 닉네임/태그만 변경돼 PUUID가 같으면 과거 참가 내전과 무관하게 갱신한다.
-  // 실제 PUUID가 달라지는 계정 교체일 때만, 현재 진행 중이거나 막 모집을 마친 내전을 보호한다.
-  if (user.riotAccount?.puuid !== riot.puuid) {
-    const recentCutoff = new Date(Date.now() - 6 * 60 * 60 * 1000);
-    const participation = await prisma.scrimParticipant.findFirst({
-      where: {
-        userId,
-        status: "CONFIRMED",
-        scrim: {
-          OR: [
-            { status: { in: ["TEAM_SELECTION", "IN_PROGRESS"] } },
-            { status: { in: ["OPEN", "CLOSED"] }, createdAt: { gte: recentCutoff } },
-          ],
-        },
-      },
-      select: { scrim: { select: { code: true, status: true } } },
-    });
-    if (participation) {
-      return result(
-        `${participation.scrim.code} 내전이 ${participation.scrim.status} 상태라 다른 PUUID로 변경할 수 없습니다. 같은 Riot 계정의 닉네임 변경은 가능합니다.`,
-        409,
-      );
-    }
-  }
-
   try {
     const changed = await prisma.$transaction(async (tx) => {
       const other = await tx.riotAccount.findUnique({ where: { puuid: riot.puuid! }, select: { userId: true } });

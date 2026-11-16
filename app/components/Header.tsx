@@ -16,6 +16,7 @@ type HeaderProps = {
     | "matches"
     | "profile"
     | "ranking"
+    | "halloween"
     | "shop"
     | "notice"
     | "contact";
@@ -161,6 +162,7 @@ export default function Header({
           {/* NAEGUN_ATTENDANCE_NAV_V1 */}
           <a href="/attendance" className="nav-item">출석체크</a>
 
+          <a href="/halloween" className={active === "halloween" ? "active" : ""}>🎃 호박을 모아라</a>
           <a
             href="/shop"
             className={`nav-item ${

@@ -11,6 +11,7 @@ const sections = [
   { kind: "TITLE", title: "칭호" },
   { kind: "RANK", title: "랭크 아이템" },
   { kind: "FRAME", title: "프로필 테두리" },
+  { kind: "LIMITED", title: "한정판 테두리" },
 ] as const;
 
 const normalize = (v: string) =>
@@ -22,6 +23,7 @@ export default function ShopLive({
   query: string;
 }) {
   const [balance, setBalance] = useState<string | null>(null);
+  const [shieldTickets, setShieldTickets] = useState(0);
   const [owned, setOwned] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
@@ -39,6 +41,7 @@ export default function ShopLive({
 
       const data = await response.json();
 
+      setShieldTickets(Number(data.shieldTickets ?? 0));
       setBalance(String(data.balance ?? "0"));
 
       setOwned(
@@ -112,7 +115,9 @@ export default function ShopLive({
 
       if (!response.ok) {
         throw new Error(
-          result.error === "INSUFFICIENT_GG_COIN"
+          result.error === "SHIELD_FULL"
+            ? "보호막이 이미 2칸입니다."
+            : result.error === "INSUFFICIENT_GG_COIN"
             ? "GG코인이 부족합니다."
             : result.error === "FRAME_ALREADY_OWNED"
             ? "이미 보유한 테두리입니다."
@@ -156,7 +161,7 @@ export default function ShopLive({
 
       {sections.map((section) => {
         const items = products.filter(
-          (p) => p.kind === section.kind
+          (p) => section.kind === "LIMITED" ? !!p.eventOnly : p.kind === section.kind && !p.eventOnly
         );
 
         return (
@@ -175,12 +180,13 @@ export default function ShopLive({
                     p.kind === "FRAME" &&
                     owned.includes(p.id);
 
+                  const shieldFull = p.id === "rank-shield" && shieldTickets >= 2;
                   return (
                     <button
                       key={p.id}
                       type="button"
                       className={`shop-product-card shop-product-card--title ng-shop-legacy-card ${p.kind === "FRAME" ? "ng-shop-legacy-card--frame" : ""}`}
-                      disabled={Boolean(busy) || alreadyOwned}
+                      disabled={Boolean(busy) || alreadyOwned || shieldFull || p.eventOnly}
                       onClick={() =>
                         void purchase(
                           p.id,
@@ -210,11 +216,11 @@ export default function ShopLive({
                           </strong>
 
                           <span className="shop-product-price">
-                            {p.price.toLocaleString("ko-KR")} GG
+                            {p.eventOnly ? "할로윈 이벤트 한정" : `${p.price.toLocaleString("ko-KR")} GG`}
                           </span>
 
                           <span className="ng-shop-card-action">
-                            {alreadyOwned
+                            {p.eventOnly ? "구매 불가 · 이벤트 교환" : shieldFull ? "보호막 2/2 · 구매 불가" : alreadyOwned
                               ? "보유 중"
                               : busy === p.id
                               ? "구매 처리 중"

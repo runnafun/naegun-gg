@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     type: "website", locale: "ko_KR", siteName: "내전.GG",
     url: "https://내전.com/", title: "내전.GG | 롤 내전·랭크 내전 커뮤니티",
     description: "일반·랭크 내전, 팀 배정, 소환사 전적과 랭킹을 내전.GG에서 만나보세요.",
-    images: [{ url: "https://내전.com/images/hero-bg.webp", width: 1672, height: 941, alt: "내전.GG 협곡 배경 이미지" }],
+    images: [{ url: "https://내전.com/halloween/h_background.webp", width: 1672, height: 941, alt: "내전.GG 협곡 배경 이미지" }],
   },
 };
 
@@ -21,32 +21,28 @@ import NewsSection from "./components/home/NewsSection";
 import MatchApplySection from "./components/home/MatchApplySection";
 import ChampionPreferenceSection from "./components/home/ChampionPreferenceSection";
 import ActivitySection from "./components/home/ActivitySection";
-import { getHomeStatistics } from "./lib/home-statistics";
-import { getHomeRankings } from "./lib/home-ranking";
+import { getHomeStatisticsCached } from "./lib/home-statistics-cached";
+import { getHomeRankingAvatars } from "./lib/home-ranking";
 import { getLiveRankingRows } from "./lib/live-rank";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  // NAEGUN_HOME_RDS_RANKING_V13: rank position comes ONLY from real RDS UserStats.
-  // Old home-ranking rows are used for decorative backgrounds only, never for ranking.
-  const [oldHomeRankings, homeStats, liveRankings] = await Promise.all([
-    getHomeRankings(),
-    getHomeStatistics(),
+  // NAEGUN_HOME_DISCORD_AVATAR_V1: keep live ranking order; resolve those users' avatars directly.
+  const [homeStats, liveRankings] = await Promise.all([
+    getHomeStatisticsCached(),
     getLiveRankingRows(),
   ]);
-
-  const backgrounds = new Map(oldHomeRankings.map((item) => [item.puuid, item.avatarUrl]));
-  const rankings = liveRankings
-    .filter((row) => row.played)
-    .slice(0, 10)
+  const topRankings = liveRankings.filter((row) => row.played).slice(0, 10);
+  const avatars = await getHomeRankingAvatars(topRankings.map((row) => row.puuid));
+  const rankings = topRankings
     .map((row, index) => ({
       puuid: row.puuid,
       gameName: row.gameName,
       tagLine: row.tagLine,
       rank: index + 1,
       tier: row.rankDisplay,
-      avatarUrl: backgrounds.get(row.puuid) ?? row.profileIcon,
+      avatarUrl: avatars.get(row.puuid) ?? "https://cdn.discordapp.com/embed/avatars/0.png",
     }));
   return (
     <main className="home">

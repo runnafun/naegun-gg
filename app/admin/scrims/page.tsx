@@ -19,7 +19,7 @@ export default function AdminScrimsPage() {
   const [filter, setFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const { items, loading, error, refresh } = useScrims({
-    limit: 200, intervalMs: 10000, history: true,
+    limit: 200, intervalMs: 30000, history: true,
   });
   const visible = useMemo(() => items.filter(scrim =>
     (filter === "ALL" || scrim.status === filter) &&
@@ -61,13 +61,13 @@ export default function AdminScrimsPage() {
             <td><span className={`ng-scrim-status st-${scrim.status.toLowerCase()}`}>{statusNames[scrim.status] || scrim.status}</span></td>
             <td>{scrim.participantCount}/{scrim.maxPlayers}{scrim.waitingCount ? ` (+${scrim.waitingCount})` : ""}</td>
             <td>{fmt(scrim.startAt)}</td><td>{fmt(scrim.createdAt)}</td>
-            <td className="ng-admin-actions"><Link href={`/admin/scrims/${encodeURIComponent(scrim.code)}`}>관리 열기 ↗</Link></td>
+            <td className="ng-admin-actions"><Link prefetch={false} href={`/admin/scrims/${encodeURIComponent(scrim.code)}`}>관리 열기 ↗</Link></td>
           </tr>)}
           {!loading && !visible.length && <tr><td colSpan={7} className="ng-admin-empty">조건에 해당하는 내전이 없습니다.</td></tr>}
           {loading && <tr><td colSpan={7} className="ng-admin-empty">내전 목록을 불러오고 있습니다...</td></tr>}
         </tbody>
       </table></div>
-      <div className="ng-scrim-footer">최근 최대 200건 표시 · 공개 사이트의 5시간 일반내전 노출 제한과 관계없이 운영 기록은 보관합니다.</div>
+      <div className="ng-scrim-footer">최근 최대 200건 표시 · 공개 모집 목록의 5시간 노출 제한과 관계없이 운영 기록은 보관합니다.</div>
     </section>
   </div>;
 }

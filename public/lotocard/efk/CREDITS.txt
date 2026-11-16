@@ -1,0 +1,4 @@
+3D effects in this folder
+- Runtime: EffekseerForWebGL 1.80.8 (MIT License) https://github.com/effekseer/EffekseerForWebGL
+- Effects: Effekseer official sample effects (CC0), by the Effekseer project and contributors
+  (AndrewFM, NextSoft, Pierre, Suzuki / ICS LAB and others). https://effekseer.github.io

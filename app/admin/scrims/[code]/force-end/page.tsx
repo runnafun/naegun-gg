@@ -30,7 +30,7 @@ export default function ForceEndPage() {
 
   async function forceEnd() {
     if (busy || !state?.eligible || confirmCode !== code || reason.trim().length < 5) return;
-    if (!window.confirm(`${code} 내전을 기록 없이 강제 종료할까요?\n정상 정산과 승패·GG코인 지급은 진행되지 않습니다.`)) return;
+    if (!window.confirm(`${code} 내전을 강제 종료할까요?\n추가 정산은 하지 않으며 기존 경기 기록·점수·GG코인은 되돌리지 않습니다.`)) return;
     setBusy(true); setError(""); setMessage("");
     try {
       const res = await fetch(endpoint, {
@@ -48,16 +48,16 @@ export default function ForceEndPage() {
     color: "#edf7f4", width: "100%", maxWidth: 520 };
   return <main className="ng-scrim-subpage" style={{ maxWidth: 940, padding: "24px 8px", color: "#e9f0ee" }}>
     <Link href={`/admin/scrims/${encodeURIComponent(code)}`} style={{ color: "#a7bdb8" }}>← {code} 내전 관리</Link>
-    <h1 style={{ fontSize: 28, margin: "22px 0 12px" }}>내전 기록 없이 강제 종료</h1>
+    <h1 style={{ fontSize: 28, margin: "22px 0 12px" }}>관리자 강제 종료</h1>
     <p style={{ lineHeight: 1.8, color: "#a5b8b5" }}>
-      트래커가 참가자 불일치로 경기 기록을 수집하지 못했을 때 사용합니다.
-      종료 상태는 <b>CANCELLED</b>이며 승패, 내전 랭크 점수, GG코인 정산은 발생하지 않습니다.
-      참가자 정보와 기존 감사 기록은 삭제하지 않습니다.
+      트래커 연결·수집 기록·팀 확정·기존 정산 여부와 관계없이 관리자가 내전을 종료합니다.
+      종료 상태는 <b>CANCELLED</b>이며 이번 요청에서는 추가 정산을 하지 않습니다.
+      이미 기록된 경기와 지급된 점수·GG코인, 참가자 및 감사 기록은 그대로 유지됩니다.
     </p>
     <section style={{ border: "1px solid #405457", background: "#172426", padding: 22, marginTop: 20 }}>
       <p><b>내전 코드:</b> {code} · <b>현재 상태:</b> {state?.status ?? "조회 중"}</p>
       {state && <p style={{ color: state.eligible ? "#a4deb9" : "#e6b9a3", lineHeight: 1.7 }}>
-        {state.eligible ? "기록·정산·지급 내역이 없어 종료할 수 있습니다. (R/N 내전 공통)"
+        {state.eligible ? "트래커·팀 확정·기존 기록 여부와 관계없이 강제 종료할 수 있습니다. (R/N 내전 공통)"
           : `강제 종료 불가: ${state.blockReason ?? "현재 상태에서는 종료할 수 없습니다."}`}
       </p>}
       {state && <p style={{ fontSize: 13, color: "#a7b6b5" }}>
@@ -76,7 +76,7 @@ export default function ForceEndPage() {
         disabled={busy || !state?.eligible || confirmCode !== code || reason.trim().length < 5}
         style={{ marginTop: 24, padding: "12px 22px", background: "#8d493f", border: "1px solid #ad6c61",
           color: "white", cursor: "pointer", opacity: busy || !state?.eligible ? 0.5 : 1 }}>
-        {busy ? "강제 종료 처리 중..." : `${code} 기록 없이 강제 종료`}
+        {busy ? "강제 종료 처리 중..." : `${code} 강제 종료`}
       </button>
       {message && <p role="status" style={{ color: "#91d6b4", marginTop: 16 }}>{message}</p>}
       {error && <p role="alert" style={{ color: "#ffb4aa", marginTop: 16 }}>{error}</p>}

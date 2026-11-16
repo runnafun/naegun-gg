@@ -47,6 +47,8 @@ export async function POST(
   const code =
     rawCode.trim().toUpperCase();
 
+  const draftRooms=await prisma.$queryRaw<{code:string}[]>`SELECT "code" FROM "NgTeamDraft" WHERE "code"=${code}`;
+  if(draftRooms.length)return NextResponse.json({ok:false,error:"팀 뽑기 완료 후 Discord 내전 시작 버튼을 이용해주세요."},{status:409});
   let body: Body;
 
   try {

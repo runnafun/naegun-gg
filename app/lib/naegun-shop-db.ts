@@ -12,17 +12,21 @@ export async function getShopState(userId:string){
  await prisma.$executeRaw`UPDATE "NgShopItem" i SET "status"='AVAILABLE',"scrimId"=NULL,"updatedAt"=NOW()
   WHERE i."userId"=${userId} AND i."status" IN ('ACTIVE','RESERVED')
     AND EXISTS (SELECT 1 FROM "Scrim" s WHERE s."id"=i."scrimId" AND s."status" IN ('CANCELLED','DELETED'))`;
+ // Legacy shield tickets are inventory consumables, never round reservations.
+ await prisma.$executeRaw`UPDATE "NgShopItem" SET "status"='AVAILABLE',"scrimId"=NULL,"updatedAt"=NOW()
+ WHERE "userId"=${userId} AND "sku"='rank-shield' AND "status" IN ('ARMED','RESERVED','ACTIVE')`;
+ const defense=await prisma.defenseStats.findUnique({where:{userId},select:{tickets:true}});
  const [wallet,items,styles,requests] = await Promise.all([
    prisma.wallet.findUnique({where:{userId},select:{balance:true}}),
    prisma.$queryRaw<ShopItemRow[]>`SELECT * FROM "NgShopItem" WHERE "userId"=${userId} ORDER BY "createdAt" DESC`,
    prisma.$queryRaw<ShopStyleRow[]>`SELECT * FROM "NgShopStyle" WHERE "userId"=${userId}`,
    prisma.$queryRaw<{id:string;itemId:string;title:string;status:string}[]>`SELECT "id","itemId","title","status" FROM "NgShopTitleRequest" WHERE "userId"=${userId} ORDER BY "createdAt" DESC`,
  ]);
- return {balance:(wallet?.balance??BigInt(0)).toString(),items,style:styles[0]??{frameSku:null,title:null},requests};
+ return {halloweenRankEquipped:(await prisma.$queryRaw<{rankEquipped:boolean}[]>`SELECT "rankEquipped" FROM "NgHalloweenWallet" WHERE "userId"=${userId}`)[0]?.rankEquipped??false,shieldTickets:defense?.tickets??0,balance:(wallet?.balance??BigInt(0)).toString(),items,style:styles[0]??{frameSku:null,title:null},requests};
 }
 export async function buyShopItem(userId:string,sku:string,requestId:string){
  const product=findProduct(sku);
- if(!product||sku==='choice-low'|| !/^[0-9a-f-]{36}$/i.test(requestId))throw Error('INVALID_PURCHASE'); // NAEGUN_ATTENDANCE_VOUCHER_PURCHASE_GUARD_V1
+ if(!product||product.eventOnly||sku==='choice-low'|| !/^[0-9a-f-]{36}$/i.test(requestId))throw Error('INVALID_PURCHASE'); // NAEGUN_ATTENDANCE_VOUCHER_PURCHASE_GUARD_V1
  const idem=`NG_SHOP:${userId}:${requestId}`;
  return prisma.$transaction(async tx=>{
    await tx.wallet.upsert({where:{userId},create:{userId,balance:BigInt(0)},update:{}});
@@ -32,6 +36,10 @@ export async function buyShopItem(userId:string,sku:string,requestId:string){
    await tx.$queryRaw`SELECT "userId" FROM "Wallet" WHERE "userId"=${userId} FOR UPDATE`;
    const previous=await tx.walletTransaction.findUnique({where:{idempotencyKey:idem}});
    if(previous)return {ok:true,replayed:true};
+   if(sku==='rank-shield'){
+     const defense=await tx.defenseStats.upsert({where:{userId},create:{userId},update:{}});
+     if(defense.tickets>=2)throw Error('SHIELD_FULL');
+   }
    if(product.kind==='FRAME'){
      const owns=await tx.$queryRaw<{id:string}[]>`SELECT "id" FROM "NgShopItem" WHERE "userId"=${userId} AND "sku"=${sku} LIMIT 1`;
      if(owns.length)throw Error('FRAME_ALREADY_OWNED');
@@ -88,9 +96,20 @@ export async function equipFrame(userId:string,itemId:string|null){
 }
 export async function armShopItem(userId:string,itemId:string,action:'ARM'|'DISARM',opts?:{champion?:string;round?:number}){
  return prisma.$transaction(async tx=>{
+   // Lock the shield counter before inventory, matching settlement lock order.
+   await tx.defenseStats.upsert({where:{userId},create:{userId},update:{}});
+   await tx.$queryRaw`SELECT "userId" FROM "DefenseStats" WHERE "userId"=${userId} FOR UPDATE`;
    const owned=await tx.$queryRaw<ShopItemRow[]>`SELECT * FROM "NgShopItem" WHERE "id"=${itemId} AND "userId"=${userId} FOR UPDATE`;
    const item=owned[0];if(!item)throw Error('ITEM_NOT_OWNED');
    if(!['rank-shield','rank-double','no-ban'].includes(item.sku))throw Error('NOT_ARMABLE');
+   if(item.sku==='rank-shield'){
+     if(action==='DISARM')throw Error('SHIELD_USE_IMMEDIATELY');
+     if(!['AVAILABLE','ARMED','RESERVED','ACTIVE'].includes(item.status))throw Error('ITEM_ALREADY_USED');
+     const added=await tx.defenseStats.updateMany({where:{userId,tickets:{lt:2}},data:{tickets:{increment:1}}});
+     if(added.count!==1)throw Error('SHIELD_FULL');
+     await tx.$executeRaw`UPDATE "NgShopItem" SET "status"='CONSUMED',"scrimId"=NULL,"meta"='{}'::jsonb,"consumedAt"=NOW(),"updatedAt"=NOW() WHERE "id"=${itemId}`;
+     return {ok:true,consumed:true};
+   }
    if(action==='DISARM'){
      if(item.status!=='ARMED')throw Error('ITEM_ALREADY_RESERVED');
      await tx.$executeRaw`UPDATE "NgShopItem" SET "status"='AVAILABLE',"meta"='{}'::jsonb,"updatedAt"=NOW() WHERE "id"=${itemId}`;
@@ -133,7 +152,7 @@ export async function getFrameMap(puuids:string[]){
 export async function bindShopItemsToScrim(userId:string,scrimId:string){
  // Idempotent, claim only user's armed items, one per kind. For waitlisted users caller must skip.
  await prisma.$executeRaw`UPDATE "NgShopItem" SET "status"='RESERVED',"scrimId"=${scrimId},"updatedAt"=NOW()
-   WHERE "userId"=${userId} AND "status"='ARMED' AND "sku" IN ('rank-shield','rank-double','no-ban')`;
+   WHERE "userId"=${userId} AND "status"='ARMED' AND "sku" IN ('rank-double','no-ban')`;
 }
 export async function releaseShopItemsForUser(userId:string,scrimId:string){
  await prisma.$executeRaw`UPDATE "NgShopItem" SET "status"='ARMED',"scrimId"=NULL,"updatedAt"=NOW()
@@ -147,7 +166,7 @@ export async function closeShopItemsForScrim(scrimId:string){
        (SELECT 1 FROM "ScrimParticipant" p WHERE p."scrimId"=${scrimId} AND p."userId"=i."userId" AND p."status"='CONFIRMED')`;
    // Apply any armed tickets held by confirmed users, including waitlist promotions.
    await tx.$executeRaw`UPDATE "NgShopItem" i SET "status"='RESERVED',"scrimId"=${scrimId},"updatedAt"=NOW()
-     WHERE i."status"='ARMED' AND EXISTS
+     WHERE i."status"='ARMED' AND i."sku"<>'rank-shield' AND EXISTS
        (SELECT 1 FROM "ScrimParticipant" p WHERE p."scrimId"=${scrimId} AND p."userId"=i."userId" AND p."status"='CONFIRMED')`;
    await tx.$executeRaw`UPDATE "NgShopItem" SET "status"='ACTIVE',"updatedAt"=NOW()
      WHERE "scrimId"=${scrimId} AND "status"='RESERVED'`;
@@ -171,8 +190,8 @@ export async function getNoBanNotices(code:string){
 // No ticket can affect two settlements. A winning user's unused loss shield is returned.
 export async function applyShopSettlementEffects(tx:Prisma.TransactionClient,scrimId:string,userId:string,win:boolean,oldScore:number){
  const items=await tx.$queryRaw<ShopItemRow[]>`
- SELECT * FROM "NgShopItem" WHERE "scrimId"=${scrimId} AND "userId"=${userId} AND "status"='ACTIVE' FOR UPDATE`;
- const shield=items.some(x=>x.sku==='rank-shield')&&!win&&oldScore>0;
+ SELECT * FROM "NgShopItem" WHERE "scrimId"=${scrimId} AND "userId"=${userId} AND "status"='ACTIVE' AND "sku"<>'rank-shield' FOR UPDATE`;
+ const shield=false; // Shields are added immediately on inventory use.
  const double=items.some(x=>x.sku==='rank-double')&&win&&oldScore<101;
  for(const item of items){
    if((item.sku==='rank-shield'&&!shield)||(item.sku==='rank-double'&&!double)){

@@ -1,4 +1,6 @@
-import { prisma } from "../../lib/prisma";
+import {draftResult} from '@/app/lib/draft/result';
+import {lookupHistory} from "@/app/lib/match-lookup-history";
+import {coalesce} from "@/app/lib/match-lookup-cache";
 import {getFrameMap} from "@/app/lib/naegun-shop-db";
 import "@/app/components/shop/naegun-shop-ui.css";
 import { getLiveRankingRows } from "../../lib/live-rank";
@@ -330,26 +332,7 @@ function getPlayedPositions(
 }
 
 
-export default async function MatchResultPage({
-  searchParams,
-}: Props) {
-  const params =
-    await searchParams;
-
-  const code =
-    String(params.code ?? "")
-      .trim()
-      .replace(/\s+/g, "")
-      .toUpperCase();
-
-
-  if (
-    !/^([NR])\d{1,6}$/.test(code)
-  ) {
-    redirect("/matches");
-  }
-
-
+async function loadMatchLookup(code:string) {
   const scrim =
     await getScrimByCode(code);
 
@@ -358,6 +341,8 @@ export default async function MatchResultPage({
     redirect("/matches");
   }
 
+
+  const draft = scrim.type==='RANKED'?await draftResult(code):null;
 
   const participants =
     scrim.participants ?? [];
@@ -368,7 +353,7 @@ export default async function MatchResultPage({
     - scrimRankScore 높은 순
     - 같은 점수는 같은 순위
   */
-  const rankingRows = await getLiveRankingRows();
+  const rankingRows = await coalesce('ranking',30000,getLiveRankingRows);
   const internalRankMap = new Map<string, number>(
     rankingRows.map((row) => [row.userId, row.position]),
   );
@@ -401,109 +386,12 @@ export default async function MatchResultPage({
     >();
 
 
-  await Promise.all(
-    participants.map(
-      async (player: any) => {
-
-        if (!player.puuid) {
-          return;
-        }
-
-        const [
-          rows,
-          soloRows,
-          scrimPositionRows,
-        ] =
-          await Promise.all([
-
-            /*
-              챔피언 TOP2용 전체 협곡 전적
-            */
-            prisma.riotMatchCache.findMany({
-              where: {
-                puuid:
-                  player.puuid,
-
-                queueId: {
-                  in: [
-                    400,
-                    420,
-                    430,
-                    440,
-                    490,
-                  ],
-                },
-              },
-
-              orderBy: {
-                gameCreation:
-                  "desc",
-              },
-
-              select: {
-                data: true,
-              },
-            }),
-
-
-            /*
-              포지션 계산용 솔로랭크만
-            */
-            prisma.riotMatchCache.findMany({
-              where: {
-                puuid:
-                  player.puuid,
-
-                queueId:
-                  420,
-              },
-
-              orderBy: {
-                gameCreation:
-                  "desc",
-              },
-
-              take: 100,
-
-              select: {
-                data: true,
-              },
-            }),
-
-
-            /*
-              해당 유저가 지금까지 참가한
-              내전 포지션 데이터
-            */
-            prisma.scrimParticipant.findMany({
-              where: {
-                userId:
-                  player.userId,
-
-                status: {
-                  in: [
-                    "CONFIRMED",
-                    "WAITING",
-                  ],
-                },
-              },
-
-              orderBy: {
-                joinedAt:
-                  "desc",
-              },
-
-              take: 100,
-
-              select: {
-                mainPosition: true,
-                subPosition: true,
-              },
-            }),
-
-          ]);
-
-
+  const history=await lookupHistory(participants.map(p=>({userId:p.userId,puuid:p.puuid??null})));
+  for(const player of participants){
+    if(!player.puuid)continue;
+    const rows=history.matches.filter(row=>row.puuid===player.puuid);
+    const soloRows=rows.filter(row=>row.queueId===420).slice(0,100);
+    const scrimPositionRows=history.positions.filter(row=>row.userId===player.userId);
         championMap.set(
           player.puuid,
           getTopChampions(
@@ -569,10 +457,7 @@ export default async function MatchResultPage({
             scrimPositionRows,
           ),
         );
-      }
-    )
-  );
-
+  }
 
   const ngFrames=await getFrameMap(participants.map((p:any)=>p.puuid).filter(Boolean));
 
@@ -689,11 +574,11 @@ export default async function MatchResultPage({
   // naegun-ranked-teams-view-v1
   const blueTeam = players.filter((_, index) =>
     participants[index]?.status === "CONFIRMED" &&
-    participants[index]?.team === "A"
+    (draft?.ready?draft.blue.some(p=>p.userId===participants[index]?.userId):participants[index]?.team === "A")
   );
   const redTeam = players.filter((_, index) =>
     participants[index]?.status === "CONFIRMED" &&
-    participants[index]?.team === "B"
+    (draft?.ready?draft.red.some(p=>p.userId===participants[index]?.userId):participants[index]?.team === "B")
   );
 
   const rankedTeamGroups =
@@ -750,6 +635,30 @@ export default async function MatchResultPage({
     };
 
 
+  return {match,rankedTeamGroups,draft};
+}
+
+export default async function MatchResultPage({
+  searchParams,
+}: Props) {
+  const params =
+    await searchParams;
+
+  const code =
+    String(params.code ?? "")
+      .trim()
+      .replace(/\s+/g, "")
+      .toUpperCase();
+
+
+  if (
+    !/^([NR])\d{1,6}$/.test(code)
+  ) {
+    redirect("/matches");
+  }
+
+
+  const {match,rankedTeamGroups,draft}=await coalesce(`match:${code}`,5000,()=>loadMatchLookup(code));
   return (
     <main className="match-lookup-page">
 
@@ -762,6 +671,7 @@ export default async function MatchResultPage({
       <MatchLookupResult
         match={match}
         teams={rankedTeamGroups}
+        draft={draft?{phase:draft.phase,bans:draft.bans}:undefined}
       />
 
       <Footer />

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  useState,
+  useState, useEffect, useRef,
 } from "react";
 
 import type {
@@ -758,6 +758,13 @@ export default function ProfileMatchHistory({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
+  const generation=useRef(0);
+  useEffect(()=>{
+    generation.current++;
+    setLoadedMatches(matches);setVisibleCount(20);setNextStart(40);setCanFetchMore(true);setLoading(false);setLoadError(false);
+    return()=>{generation.current++};
+  },[matches,puuid]);
+
   const loadMore = async () => {
     if (loading) return;
 
@@ -768,6 +775,7 @@ export default function ProfileMatchHistory({
 
     if (!canFetchMore) return;
 
+    const requestGeneration=generation.current;
     setLoading(true);
     setLoadError(false);
 
@@ -792,6 +800,7 @@ export default function ProfileMatchHistory({
         hasMore: boolean;
       } = await response.json();
 
+      if(requestGeneration!==generation.current)return;
       setLoadedMatches((before) => {
         const known = new Set(
           before.map((m) => m.matchId).filter(Boolean)
@@ -812,9 +821,9 @@ export default function ProfileMatchHistory({
       setCanFetchMore(result.hasMore);
       setVisibleCount((n) => n + 20);
     } catch {
-      setLoadError(true);
+      if(requestGeneration===generation.current)setLoadError(true);
     } finally {
-      setLoading(false);
+      if(requestGeneration===generation.current)setLoading(false);
     }
   };
 

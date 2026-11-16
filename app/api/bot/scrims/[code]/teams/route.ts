@@ -205,6 +205,9 @@ export async function POST(
     return fail("INVALID_JSON", 400);
   }
 
+  const draftRooms = await prisma.$queryRaw<{code:string}[]>`SELECT "code" FROM "NgTeamDraft" WHERE "code"=${code}`;
+  if (draftRooms.length) return fail("팀 뽑기 페이지에서 진행 후 내전 시작 버튼을 눌러주세요.",409);
+
   if (body.action === "PREVIEW") {
     if (!["CLOSED", "TEAM_SELECTION"].includes(scrim.status)) {
       return fail("모집 마감 후 팀 배정할 수 있습니다.", 409);

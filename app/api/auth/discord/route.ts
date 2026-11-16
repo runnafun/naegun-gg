@@ -4,6 +4,7 @@ import {
 
 import {
   NextResponse,
+  NextRequest,
 } from "next/server";
 
 import {
@@ -15,7 +16,7 @@ import {
   isSecureCookie,
 } from "../../../lib/auth";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const {
     clientId,
     redirectUri,
@@ -72,5 +73,9 @@ export async function GET() {
     },
   );
 
+  const next = request.nextUrl.searchParams.get('next') ?? '';
+  response.cookies.set('naegun_login_return', (next==='/halloween'||/^\/team-draft\/[RT][A-Z0-9]+$/.test(next)) ? next : '/', {
+    httpOnly:true, secure:isSecureCookie(), sameSite:'lax', path:'/', maxAge:600,
+  });
   return response;
 }

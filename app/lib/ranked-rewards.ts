@@ -1,16 +1,7 @@
 import { prisma } from "@/app/lib/prisma";
 
-export const RANK_CONFIG = [
-  { rank: "F", shields: 3, start: 0 },
-  { rank: "E", shields: 7, start: 3 },
-  { rank: "D", shields: 12, start: 10 },
-  { rank: "C", shields: 20, start: 22 },
-  { rank: "B", shields: 20, start: 42 },
-  { rank: "A", shields: 20, start: 62 },
-  { rank: "S", shields: 20, start: 82 },
-] as const;
-
-export const MAX_SHIELDS = 102;
+import {RANK_CONFIG,MAX_SHIELDS} from "./rank-config";
+export {RANK_CONFIG,MAX_SHIELDS} from "./rank-config";
 export const RANK_ROLE_IDS: Record<string,string> = {
   F: "1558230251702591488",
   E: "1558230435169833113",

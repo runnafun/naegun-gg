@@ -1,3 +1,5 @@
+import {halloweenRankMap} from './halloween/server';
+import {rankArtwork} from './halloween/catalog';
 import { prisma } from "./prisma";
 import { adjustedAbsoluteLp, absoluteLpLabel, baseTierLabel } from "./balance-lp";
 import { getRankedProfileHistory } from "./ranked-profile-history";
@@ -1536,9 +1538,7 @@ const soloTierKey =
       internal.rank,
 
     internalRankImage:
-      INTERNAL_RANK_IMAGES[
-        internal.rank
-      ],
+      rankArtwork(internal.rank,(await halloweenRankMap([account.userId])).has(account.userId)),
 
     internalScore:
       `${internal.rank} (${internal.filled}/${internal.total})`,

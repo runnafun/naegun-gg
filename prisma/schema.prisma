@@ -458,6 +458,8 @@ model AdminAuditLog {
 
   @@index([adminId])
   @@index([targetType, targetId])
+  @@index([action, createdAt])
+  @@index([targetType, targetId, action, createdAt])
 }
 
 model BalanceProfile {

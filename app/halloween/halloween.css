@@ -1,0 +1,39 @@
+.h-event{position:relative;isolation:isolate;min-height:100vh;background:#000;color:#fff;padding:150px 22px 170px;font-family:inherit}.h-background{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.53) 0%,rgba(0,0,0,.55) 52%,#000 92%),url('/halloween/event_background.webp') center top/100% auto no-repeat}.h-content{max-width:660px;margin:auto}.h-title{display:block;width:min(560px,100%);height:auto;margin:0 auto 90px}.h-period{text-align:center;font-size:12px;color:#d5c3b4;margin:0 0 30px}.h-section{margin-bottom:44px}.h-section h2,.h-box-area h2,.h-claims h2{font-size:16px;font-weight:700;margin:0 0 20px}.h-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.h-product{background:rgba(4,2,7,.78);padding:18px 10px 20px;display:flex;align-items:center;flex-direction:column;text-align:center;min-height:228px}.h-product h3{font-size:13px;margin:0 0 5px;line-height:1.5;font-weight:700;min-height:20px;white-space:normal}.h-stock{font-size:11px;color:#ddd}.h-product-image{width:88px;height:95px;object-fit:contain;margin:12px 0}.h-product-image.h-frame{width:116px;height:116px;margin:5px 0}.h-rank-preview{display:flex;align-items:center;height:119px;width:130px;justify-content:center}.h-rank-preview img{width:57px;height:72px;object-fit:contain;margin:0 -7px}.h-price{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:auto;margin-bottom:15px}.h-price img{width:20px;height:20px;object-fit:contain}.h-event button{border:0;background:#ff790c;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;padding:8px 20px;font-size:12px;transition:filter .15s}.h-event button:hover:not(:disabled){filter:brightness(1.2)}.h-event button:disabled{opacity:.5;cursor:default}.h-notice{background:#241409;border:1px solid #7e451b;padding:12px;font-size:13px;line-height:1.6}.h-balance{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;border:1px solid #dc8d0c;border-radius:13px;background:#121212;min-width:285px;height:65px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 8px 35px #0009}.h-balance span{font-size:13px;white-space:nowrap}.h-balance b{font-size:25px;margin:0 5px}.h-pumpkin{width:37px;height:37px;object-fit:contain}.h-boxover{position:absolute;right:10px;bottom:calc(100% - 11px);width:145px;height:auto;pointer-events:none;z-index:1}.h-box-area{display:flex;align-items:center;justify-content:center;gap:25px;margin:50px 0 20px;padding:20px;background:#100d13b3;border:1px solid #392714}.h-box-area>img{width:125px}.h-box-area p{font-size:12px;color:#c9b6a4;margin:8px 0}.h-box-area button{margin-top:8px}.h-rules{font-size:11px;color:#a08e7d;line-height:1.9;text-align:center;margin-top:30px}.h-claims{padding:20px;border:1px solid #392714;font-size:13px}.h-modal-overlay{position:fixed;inset:0;background:#000b;backdrop-filter:blur(5px);z-index:1000;display:grid;place-items:center;padding:20px}.h-modal{width:min(400px,100%);padding:30px;text-align:center;border:1px solid #a86523;background:#171019;box-shadow:0 0 70px #f80a;border-radius:15px}.h-modal h2{font-size:21px}.h-modal>img{width:130px;height:130px;object-fit:contain}.h-modal p{font-size:13px;line-height:1.6}.h-modal button{margin:8px}.h-opened{animation:h-bounce .65s ease-out}@keyframes h-bounce{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1)}}@media(min-width:1800px){.h-event{padding-top:185px}.h-title{margin-bottom:120px}}@media(max-width:700px){.h-event{padding:110px 16px 160px}.h-background{background-size:auto 950px}.h-title{width:90%;margin-bottom:55px}.h-content{max-width:480px}.h-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.h-product{min-height:222px}.h-section{margin-bottom:28px}.h-balance{bottom:20px}.h-period{font-size:10px}.h-box-area{padding:15px;gap:12px}.h-box-area>img{width:95px}}@media(prefers-reduced-motion:reduce){.h-opened{animation:none}}
+/* Match the supplied desktop mockup's compact four-column shop. */
+@media(min-width:701px){.h-event{padding-top:160px}.h-content{max-width:560px}.h-title{width:480px;margin-bottom:55px}.h-period{margin-bottom:20px}.h-grid{gap:14px}.h-product{min-height:190px;padding:12px 8px}.h-product h3{font-size:12px;line-height:1.4;min-height:17px}.h-product-image{width:68px;height:65px;margin:7px 0}.h-product-image.h-frame{width:84px;height:84px;margin:4px 0}.h-price{font-size:13px;line-height:18px;margin-bottom:10px}.h-price img{width:18px;height:18px}.h-product button{font-size:10px;line-height:12px;padding:5px 17px}.h-rank-preview{height:90px;width:110px}.h-rank-preview img{width:50px;height:65px}.h-section{margin-bottom:38px}.h-background{background-image:linear-gradient(180deg,rgba(0,0,0,.6) 0px,rgba(0,0,0,.64) 600px,#000 1050px),url('/halloween/event_background.webp')}.h-balance{min-width:240px;height:58px;padding:0 18px;gap:12px}.h-balance span{font-size:12px}.h-balance b{font-size:23px}.h-pumpkin{width:30px;height:30px}.h-boxover{width:130px;right:8px}}
+
+/* HALLOWEEN_UI_V2: larger product cards and an explicitly centered counter. */
+.h-balance{min-width:285px;height:68px;padding:0 22px;gap:18px;box-sizing:border-box}
+.h-balance .h-balance-copy{display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;line-height:1;margin:0;padding:0}
+.h-balance .h-balance-label,.h-balance .h-balance-unit{display:block;font-size:14px;line-height:1;margin:0;padding:0}
+.h-balance .h-balance-count{display:block;font-size:28px;line-height:1;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.h-balance .h-pumpkin{display:block;flex:0 0 36px;width:36px;height:36px;margin:0;align-self:center}
+.h-balance .h-boxover{width:180px;right:2px;bottom:calc(100% - 23px)}
+@media(min-width:701px){
+ .h-content{max-width:880px}
+ .h-grid{gap:20px}
+ .h-section{margin-bottom:48px}
+ .h-section h2{font-size:20px;margin-bottom:22px}
+ .h-product{min-height:290px;padding:22px 14px}
+ .h-product h3{font-size:16px;line-height:1.45;min-height:24px;margin-bottom:8px}
+ .h-stock{font-size:13px}
+ .h-product-image{width:112px;height:115px;margin:14px 0}
+ .h-product-image.h-frame{width:152px;height:152px;margin:10px 0}
+ .h-price{font-size:17px;line-height:24px;gap:8px;margin-bottom:16px}
+ .h-price img{width:25px;height:25px}
+ .h-product button{font-size:14px;line-height:20px;padding:8px 24px}
+ .h-rank-preview{height:142px;width:170px}
+ .h-rank-preview img{width:72px;height:95px}
+}
+@media(max-width:700px){
+ .h-product{min-height:260px;padding:18px 10px}
+ .h-product h3{font-size:14px;line-height:1.45}
+ .h-product-image{width:96px;height:100px}
+ .h-product-image.h-frame{width:124px;height:124px}
+ .h-price{font-size:16px}
+ .h-product button{font-size:13px;padding:8px 18px}
+ .h-balance{min-width:0;width:285px;max-width:calc(100vw - 32px)}
+}
+
+/* Enlarged event title, preserving its original aspect ratio. */
+.h-event .h-title{width:min(720px,100%);height:auto}

@@ -1,0 +1,381 @@
+/* 롤토카드 v11 (새 규칙 시험판 포함) — 사용자 시안(홀수 스크린샷) 기준으로 전체 재작성.
+   기준 좌표계: 1280x750(로비) / 1280x834(전투). 시안은 1265px 화면(150% 배율)에서 제작됨.
+   원본 PNG는 변형하지 않고 종횡비 그대로 사용. 화면 전체 zoom 은 main.mjs 의 --scale 하나뿐. */
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100b07;color:#fff;font-family:var(--game-font,'Noto Sans KR'),'Noto Sans CJK KR','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select{font:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;color:inherit;border:0;transition:filter .18s,transform .18s,opacity .18s}
+button:disabled{cursor:not-allowed;opacity:.35}
+button:focus-visible,a:focus-visible{outline:2px solid #e9d187;outline-offset:3px}
+button:hover:not(:disabled){filter:brightness(1.2)}
+button:active:not(:disabled){transform:translateY(1px)}
+#game-root{position:fixed;inset:0;isolation:isolate;background:#090d13;display:grid;place-items:center}
+.backdrop{position:absolute;inset:0;background:center/cover no-repeat url('./assets/mainbackgrund.webp')}
+.backdrop.battle{background-image:url('./assets/ingamebackgrund.webp')}
+.scene{position:relative;width:1280px;height:750px;flex:none;zoom:var(--scale,1);overflow:visible}
+.loading{display:grid;place-items:center;height:100%;color:#d8c294}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ───────── 로비 ───────── */
+.sitebar{position:absolute;top:0;left:0;width:100%;height:32px;background:#030303;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px}
+.sitebar a{color:#fff;text-decoration:none}
+.sitebar strong{font-size:19px}
+.lobby-site-nav{display:flex;align-items:center;gap:23px;font-size:10px}
+.lobby-site-nav span{color:#bfdc63}
+.lobby-profile{position:absolute;top:72px;left:48px;display:flex;align-items:center;gap:12px;font-size:12px}
+.lobby-profile img{width:52px;height:52px;object-fit:cover;border-radius:50%}
+.lobby-profile small{display:block;margin-top:4px;color:#cbc2b5;font-size:9px}
+.wallets{position:absolute;top:70px;right:55px;display:flex;gap:12px;align-items:center}
+.wallet{display:flex;gap:10px;align-items:center;padding:6px 15px;background:#020c10d9;border-radius:30px;font-size:11px}
+.wallet img{width:20px;height:20px}
+.round{background:#020c10cb;width:32px;height:32px;border-radius:50%;font-size:15px}
+/* 메뉴: 시안 1번 실측 — 245.6x51.3, 간격 10.3, 글자는 세로 중앙·좌측 15px */
+.menus,.rightmenus{position:absolute;width:245.6px;display:grid;gap:10.3px}
+.menus{left:158px;top:196.7px}
+.rightmenus{left:960px;top:381.3px}
+.menu{position:relative;display:flex;flex-direction:column;justify-content:center;height:51.3px;padding:0 15.2px 1px;text-align:left;background:center/111% auto no-repeat;overflow:hidden}
+.menu:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#070c1494,#070c1480)}
+.menu b,.menu small{position:relative;display:block;white-space:nowrap}
+.menu b{font-size:11px;line-height:14px;font-weight:700;letter-spacing:-.1px}
+.menu small{font-size:7.3px;line-height:9px;margin-top:4.8px;color:#e6e4e0;font-weight:500}
+.rightmenus .menu{text-align:right}
+.reserved{position:absolute;left:960px;top:196.2px;width:245.6px;height:174px;background:#000}
+.activity{position:absolute;left:158px;top:588px;width:245.6px;background:#0005;padding:6px 8px;color:#d7d1c4;font-size:7px;line-height:1.7}
+.activity b{color:#77c74d}
+.practice{position:absolute;left:20px;bottom:10px;color:#c6b68e;font-size:9px;text-shadow:0 1px 2px #000}
+
+/* ───────── 공통 버튼/모달 ───────── */
+.overlay{position:absolute;inset:0;z-index:10;animation:fade .2s}
+.textbtn{background:none;color:#eee;padding:3px}
+.whitebtn{background:#fff;color:#111}
+.linebtn{background:#06101d99;color:#eee;border:1px solid #9aa6b0}
+/* 덱 편집 모달: 시안 5번 실측 — 848x474, 로비 위 (161,113) */
+.panel{position:absolute;left:161px;top:113px;width:848px;height:474px;background:#17110d url('./assets/deckselect_background.webp') center/cover no-repeat;box-shadow:0 10px 40px #0007;animation:panel-in .25s;overflow:hidden}
+.panel-head{position:absolute;left:0;right:0;top:0;height:50px;z-index:10;pointer-events:none;font-size:11.8px}
+.panel-head>span{position:absolute;left:35.4px;top:24.8px;transform:translateY(-50%);white-space:nowrap}
+.panel-head button{pointer-events:auto}
+.panel-head>.textbtn{position:absolute;right:38px;top:24.8px;transform:translateY(-50%);display:flex;align-items:center;gap:4px;font-size:11.8px;white-space:nowrap}
+.panel-head .exit-arrow{width:13px;height:13px;object-fit:contain;display:block}
+.deck-panel:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0a070587 0,#0a070587 381.8px,#0b0806e8 381.8px);pointer-events:none}
+.deck-left{position:absolute;left:0;top:0;width:381.8px;bottom:0}
+.deck-heading{position:absolute;left:0;right:0;top:61.3px;height:18px;display:flex;justify-content:center;align-items:center;gap:7px;font-size:11.6px}
+.deck-heading .slots{display:flex;gap:1px;padding:1.2px;background:#0a0807b3;border-radius:3.5px}
+.deck-heading button{width:20px;height:12px;border-radius:2.5px;background:none;color:#8d8983;font-size:7.4px;font-weight:700;line-height:12px;padding:0}
+.deck-heading button.on{background:#fff;color:#16110b}
+.deck-grid{position:absolute;left:39.1px;top:102.8px;display:grid;grid-template-columns:repeat(4,70px);grid-auto-rows:107.8px;gap:9px 8.9px}
+.deck-slot{position:relative;background:#06050499;border-radius:4px}
+.deck-slot .card,.collection-item .card,.codex-grid .card,.preview-grid .card{width:70px;height:107.8px}
+.deck-footer{display:none}
+.deck-right{position:absolute;left:381.8px;right:0;top:0;bottom:0}
+.tabs{position:absolute;left:155.2px;top:27.8px;height:23.3px;display:flex;align-items:center;gap:0;padding:1.2px;background:#0a0807b0;border-radius:4.5px;z-index:12}
+.tabs button{height:20.9px;padding:0 8.4px;border-radius:3.6px;background:none;color:#8e8983;font-size:9.6px;line-height:20.9px;white-space:nowrap}
+.tabs button.on{background:#fff;color:#14100c;padding:0 11.4px;font-weight:500}
+.tabs button.on+button{margin-left:5px}
+.tabs button:last-child:not(.on){margin-right:8px}
+.collection{position:absolute;left:57.2px;top:80.5px;width:381px;bottom:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(4,70px);grid-auto-rows:143.6px;column-gap:15.5px;align-content:start;padding:12px 0 66px 12px}
+.collection::-webkit-scrollbar,.codex-grid::-webkit-scrollbar{width:3px}
+.collection::-webkit-scrollbar-thumb,.codex-grid::-webkit-scrollbar-thumb{background:#ecebe8;border-radius:2px}
+.collection::-webkit-scrollbar-track,.codex-grid::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){.collection,.codex-grid{scrollbar-width:thin;scrollbar-color:#ecebe8 transparent}}
+.collection-item{position:relative;width:70px}
+.ownedbar{position:relative;height:10.6px;margin-top:2.8px;background:#070605d9;border-radius:2px;overflow:hidden}
+.ownedbar i{position:absolute;left:3.3px;top:1.4px;bottom:1.4px;width:calc((100% - 6.6px)*.25);background:linear-gradient(#4fd418,#35b70a);border-radius:1px}
+.ownedbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:5.6px;line-height:1;color:#d9d9d6;font-weight:500}
+.test-controls{position:absolute;display:flex;align-items:center;gap:6px;color:#b8ab8b;font-size:7.5px;z-index:11}
+.deck-panel .test-controls{left:39.1px;bottom:7px}
+.test-controls select{background:#111b;color:#ddd;border:1px solid #665b3a;font-size:7.5px;padding:1px 2px}
+.test-controls label{display:flex;align-items:center;gap:5px}
+.codex-grid{position:absolute;left:35px;right:20px;top:52px;bottom:0;overflow-y:auto;display:grid;grid-template-columns:repeat(9,70px);grid-auto-rows:107.8px;gap:16px 15.5px;align-content:start;padding:12px 0 20px 12px}
+
+/* ───────── 카드 (크기와 무관하게 카드 폭 비례: 1cqw = 폭의 1%) ───────── */
+.card{position:relative;display:block;padding:0;background:transparent;color:#fff;text-align:center;isolation:isolate;user-select:none;-webkit-user-select:none;flex-shrink:0;border:0;aspect-ratio:500/770;container-type:inline-size;transition:transform .2s ease,filter .2s;touch-action:none}
+.card .art{position:absolute;inset:4% 5%;width:90%;height:92%;object-fit:cover;border-radius:5cqw;z-index:0;background:#18202a}
+.card.tactic .art{object-fit:contain;background:radial-gradient(#393448,#080b13);padding:12%}
+.card .pending-art{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6cqw 6cqw 40cqw;background:#171119;line-height:1.5}
+.card .pending-art small{font-size:8cqw;color:#b9acb9}
+.card .frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+/* 마나 물방울: 카드 폭의 39%, 숫자는 물방울의 둥근 몸통 중심(이미지 45.3%,59%)에 배치 */
+.card .cost{position:absolute;left:-10.5cqw;top:-13cqw;width:39cqw;height:39cqw;background:url('./assets/mana.webp') center/contain no-repeat;z-index:4;pointer-events:none}
+.card .cost b{position:absolute;left:45.3%;top:59%;transform:translate(-50%,-50%);font-size:17cqw;line-height:1;font-weight:900;letter-spacing:-.02em;text-shadow:0 0 2px #00157a,0 1px 1px #00104d;white-space:nowrap}
+.card .cost.cost-multi b{font-size:15.5cqw;letter-spacing:-.09em}
+/* 보드 위 체력 하트: 카드 왼쪽 위 모서리에 걸침, 숫자는 하트 중심 */
+.card .cost.hp{background-image:url('./assets/hp.webp');left:-13.5cqw;top:-9cqw;width:33cqw;height:33cqw}
+.card .cost.hp b{left:50%;top:50.5%;font-size:17cqw;text-shadow:0 0 2px #6b0030,0 1px 1px #50001f}
+.card .cost.hp.cost-multi b{font-size:15.5cqw;letter-spacing:-.09em}
+.card .caption{position:absolute;left:5.6%;right:5.6%;top:83.6%;bottom:3.6%;display:flex;align-items:center;justify-content:center;background:#07191a8c;border-radius:0 0 4cqw 4cqw;z-index:3;font-size:10.4cqw;line-height:1;font-weight:700;text-shadow:0 0 1.5px #000,0 1px 1.5px #000}
+.card .caption em{position:absolute;left:-2%;right:-2%;bottom:118%;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000}
+.card .caption small{font-size:inherit;font-weight:inherit}
+/* i 버튼: 시안처럼 선택(또는 마우스를 올린) 카드에만 표시, 중심 (80%,13%) */
+.card .card-info{position:absolute;left:72.5cqw;top:12.8cqw;width:15cqw;height:15cqw;border-radius:50%;background:#fff;color:#16130f;font:900 12cqw/15cqw Georgia,'Times New Roman',serif;z-index:5;opacity:0;pointer-events:none;transition:opacity .12s}
+.card:hover .card-info,.card.picked .card-info,.deck-slot.picked .card-info{opacity:1;pointer-events:auto}
+.card.empty{width:100%;height:100%;color:#8f806b;font-size:11px}
+.card.selected{filter:drop-shadow(0 0 6px #c8e866)}
+.card.picked{box-shadow:0 0 0 1.5px #05070c,0 0 9px 2px #86b6ff8c;border-radius:5cqw;z-index:3}
+.deck-slot.picked .card{box-shadow:0 0 0 1.5px #05070c,0 0 9px 2px #b6dc5a9e;border-radius:5cqw}
+.deck-panel .card:hover,.codex-grid .card:hover,.preview-grid .card:hover{filter:brightness(1.12)}
+/* 유닛 공격력 뱃지 / 공격 대기 게이지 */
+.card .status{position:absolute;right:13cqw;top:82cqw;min-width:26cqw;height:26cqw;padding:0 3cqw;display:grid;place-items:center;z-index:5;font-size:13cqw;line-height:1;font-weight:700;color:#fff;background:#0d0b12e0;border:1px solid #e6dcc8;border-radius:3cqw;white-space:nowrap}
+.card .status.wide{font-size:8.5cqw}
+.card .cooldown{position:absolute;bottom:1.6%;left:8%;right:8%;height:2.6cqw;background:#0009;z-index:4}
+.card .cooldown i{display:block;background:#a0c8e6;height:100%;width:var(--progress,0%)}
+.card.shielded{filter:drop-shadow(0 0 6px #7adfff)}
+.card.frozen .art{filter:sepia(.5) hue-rotate(155deg) saturate(2)}
+.card.stunned{animation:stun .5s infinite alternate}
+.card.moving{opacity:.5}
+.card.unit{will-change:transform}
+.card.spawned{animation:land .55s cubic-bezier(.2,.6,.3,1) both}
+.card.attacking{animation:attack .26s}
+.card.casting{animation:cast .45s}
+.card.hurt .art{animation:hurt .3s}
+.card.departing{animation:depart .42s forwards}
+/* 선택 카드 아래 레벨업/장착 버튼: 시안 5번 — 카드 하단에 3px 겹쳐 붙고 진행도 바를 덮음 */
+.card-pop{position:absolute;z-index:80;display:flex;flex-direction:column;border-radius:4px;box-shadow:0 0 9px 2px #86b6ff8c}
+.card-pop button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:0;border:1.5px solid #05070c;border-radius:4px;color:#fff;font-size:6.5px;line-height:1;font-weight:700;letter-spacing:-.2px;text-shadow:0 0 1.5px #000,0 1px 1.5px #000}
+.card-pop .upgrade-action{height:24.8px;background:linear-gradient(#4fd41a,#34b40b)}
+.card-pop .upgrade-action:disabled{background:#456e2c;color:#d6e7d3;opacity:.95}
+.card-pop .upgrade-action strong{font-weight:700}
+.card-pop .upgrade-price{display:flex;align-items:center;justify-content:center;gap:2.5px;margin-top:2.6px;font-size:6.2px}
+.card-pop .upgrade-price img{width:6.4px;height:6.4px;object-fit:contain;display:block}
+.card-pop .equip-action{height:25.8px;margin-top:-1.5px;background:linear-gradient(#1b8dff,#0050f2)}
+.card-pop .equip-action:only-child{margin-top:0}
+.info-panel{position:absolute;z-index:90;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;padding:18px 20px;background:#11130ff5;border:1px solid #a89057;box-shadow:0 20px 80px #000}
+.info-panel h3{margin:0 0 8px;font-size:14px}
+.info-panel p{font-size:10px;color:#d0c8b7;line-height:1.8;margin:6px 0}
+.info-panel button{margin-top:6px;padding:5px 18px;font-size:10px}
+
+/* ───────── 스테이지 선택: 시안 3번 실측 — 779x465, 타일 128x184 ───────── */
+.panel.stages{left:195.5px;top:117.5px;width:779px;height:465px;background:#102337 url('./assets/stageselect_backgrond_1.webp') -32.4px -47.9px/876.6px 592.7px no-repeat}
+.stages:before{content:'';position:absolute;inset:0;background:#000000b0;pointer-events:none}
+.stages .panel-head{font-size:12.2px}
+.stages .panel-head>span{left:30.7px;top:28.3px}
+.stages .panel-head>.textbtn{right:48px;top:28.3px;font-size:12.2px}
+.stage-title{position:absolute;left:50%;top:28.3px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:16px;font-size:12.2px;white-space:nowrap;pointer-events:auto}
+.stage-title b{font-weight:400}
+.stage-title b strong{font-weight:700}
+.stage-title .textbtn{padding:0;display:grid;place-items:center}
+.stage-title img{width:15px;height:15px;object-fit:contain;display:block}
+.stage-grid{position:absolute;left:35px;top:52.3px;display:grid;grid-template-columns:repeat(5,128.1px);grid-template-rows:repeat(2,184.1px);gap:15.1px 18.7px}
+.stage-tile{position:relative;background:#06121fcc url('./assets/stageselectin_backgrond.webp') center/cover no-repeat;text-align:center;color:#fff}
+.stage-tile:before{content:'';position:absolute;inset:0;background:#05101bcc}
+.stage-tile.locked{background:#04132080}
+.stage-tile.locked:before{display:none}
+.stage-tile>*{position:absolute;left:0;right:0}
+.stage-tile strong{top:54.3px;transform:translateY(-50%);font-size:9.8px;line-height:1;font-weight:700}
+.stage-tile b{top:70.8px;transform:translateY(-50%);font-size:9.6px;line-height:1;font-weight:500}
+.stage-tile small{top:86.5px;transform:translateY(-50%);font-size:6.6px;line-height:1.2;color:#a9c3da;white-space:nowrap}
+.stage-tile button{left:50%;right:auto;transform:translateX(-50%);padding:0;font-size:7.4px;line-height:1}
+.stage-tile button:active:not(:disabled){transform:translateX(-50%) translateY(1px)}
+.stage-tile .whitebtn{top:111.3px;width:51.2px;height:15.5px}
+.stage-tile .linebtn{top:132.2px;width:52.6px;height:16.9px;font-weight:700;border-width:.7px}
+.stage-tile.locked strong,.stage-tile.locked b{color:#ffffff66}
+.stage-tile.locked small{color:#a9c3da59}
+.stage-tile.locked .whitebtn{background:#ffffff59;color:#1a2430b3;opacity:1}
+.stage-tile.locked .linebtn{opacity:.55}
+.stages .test-controls{left:35px;bottom:9px;color:#b9c9d8}
+.stages .test-controls button{width:20px;height:12px;padding:0;font-size:7.4px;line-height:1}
+.deck-preview{position:absolute;inset:40px 60px 22px;background:#000e;z-index:15;padding:14px 22px;font-size:11px;overflow:auto}
+.preview-grid{display:grid;grid-template-columns:repeat(6,70px);gap:20px 22px;justify-content:center;margin-top:22px;padding-left:8px}
+
+/* ───────── 전투 ───────── */
+.battle-border{display:none}
+.battle-controls{position:absolute;top:12px;left:16px;display:flex;gap:6px;z-index:6}
+.battle-controls button{background:#070a0bc4;border:1px solid #86703d;color:#dacfaf;font-size:9px;padding:4px 8px}
+.object-timers{position:absolute;left:245px;top:55px;display:flex;gap:12px}
+.object-timer{position:relative;width:36px;height:36px;background:#0a1517;border:2px solid #b49760;border-radius:50%;display:grid;place-items:center}
+.object-timer img{width:100%;height:100%;object-fit:contain;position:absolute}
+.object-timer span{position:relative;background:#051015bb;border-radius:12px;padding:1px 2px;font-size:8.5px}
+.object-timer.active{box-shadow:0 0 13px #bdce5c}
+.timer{position:absolute;left:545px;top:35px;width:190px;height:94.4px;background:url('./assets/timeui_3.webp') center/contain no-repeat;display:flex;justify-content:center;align-items:center;font-size:12px;padding-top:1px}
+.battle-log{position:absolute;left:65px;top:138px;width:400px;height:66px;overflow:hidden;background:#05070666;z-index:7;pointer-events:none;transition:opacity .5s}
+.battle-log.faded{opacity:0}
+.battle-log-event{position:relative;width:100%;height:100%;display:flex;align-items:center;padding:0 16px;isolation:isolate;background:linear-gradient(90deg,#030807cc,#070a096e)}
+.battle-log-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.38;z-index:-1;filter:saturate(.7)}
+.battle-log-message{font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.3px;text-shadow:0 2px 4px #000e}
+.battle-log-message b{color:#5aca2c}
+.battle-log-in{animation:battle-log-in .2s ease-out}
+/* 보드: 시안 9번 실측 — 매트·슬롯·배치 카드·양쪽 덱이 하나의 기울어진 평면(.plane) 위에 있음 */
+.board{position:absolute;left:210px;top:222px;width:860px;height:349.3px;perspective:730px;perspective-origin:50% 0}
+.plane{position:absolute;inset:0;transform-origin:50% 0;transform:rotateX(10deg);transform-style:preserve-3d}
+.mat{position:absolute;inset:0;background:url('./assets/ingamemat.webp') center/100% 100% no-repeat}
+.rows{position:absolute;left:72px;top:38.6px;display:grid;grid-template-rows:124px 124px;gap:14.8px}
+.row{display:flex;gap:10.3px}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;width:86px;height:124px;background:#12140a52;border-radius:9px;border:1px solid transparent}
+.cell:first-child{margin-right:26.1px}
+.cell:last-child{margin-left:26.1px}
+.cell.drop-ok{border-color:#a3b85466;background:#b9d44419}
+.cell.drop-over{border-color:#d3ed63;background:#b9d44438;box-shadow:0 0 20px #cee75b44}
+.cell>small{position:absolute;inset:0;display:grid;place-items:center;font-size:7px;color:#d1c29430;pointer-events:none}
+.cell .card{width:68.5px;height:105.5px}
+.cell .card:hover{transform:translateY(-4px)}
+.unit-layer{display:contents}
+/* 대기열/상대 덱: 배치 카드와 같은 평면·같은 크기라서 원근 기울기가 똑같이 적용됨 */
+.deckstack{position:absolute;width:68.5px;height:105.5px;border-radius:4px;box-shadow:-1.5px 1.5px 0 #6f757c,-3px 3px 0 #2c3036,-4.5px 4.5px 0 #6f757c,-6px 6px 6px #0009}
+.deckstack.own{left:-96.5px;top:186px}
+.deckstack.enemy{left:888px;top:47.8px}
+.deckstack .art{position:absolute;inset:4% 5%;width:90%;height:92%;object-fit:cover;border-radius:3px}
+.deckstack .frame{position:absolute;inset:0;width:100%;height:100%}
+.objective{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:#c5bd9b;width:70px;cursor:pointer;background:transparent}
+.objective img{width:52px;height:52px}
+.objective .obj-hp{width:52px;height:4px;background:#291c1a}
+.objective .obj-hp i{display:block;background:#bf7c31;height:100%}
+/* 하단 HUD: 시안 7번 실측 — userui_1 원본 비율(1147:212) 그대로 0.6406배, userui_2(232:266)는 앞쪽.
+   --u = 원본 PNG 1px 이 화면에서 차지하는 길이. 게이지 좌표는 전부 userui_1 원본 픽셀 기준. */
+.hudstrip{position:absolute;left:339.6px;top:692.2px;width:734.7px;height:135.8px;background:url('./assets/userui_1.webp') 0 0/100% 100% no-repeat;z-index:3;--u:.6406px}
+.opponent-strip{position:absolute;left:870px;top:66px;width:240px;height:100px;background:url('./assets/userui_1.webp') right center/auto 100% no-repeat;z-index:2;--u:.4717px}
+.resource{position:absolute;left:0;top:0;width:0;height:0}
+.opponent-strip .resource{left:calc(var(--u)*-638.2)}
+.bar{position:absolute;left:calc(var(--u)*802.4);width:calc(var(--u)*266.7);height:calc(var(--u)*27.6);background:#14100e;border-radius:0 calc(var(--u)*9) calc(var(--u)*9) 0;isolation:isolate}
+.bar.mana{top:calc(var(--u)*69.8)}
+.bar.health{top:calc(var(--u)*126.3)}
+.bar .track{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.bar i{position:absolute;top:0;bottom:0;left:0;display:block}
+.bar .fill{width:var(--amount,50%);max-width:100%;background:linear-gradient(#1253bb,#0a2198);transition:width .16s ease-out;z-index:1}
+/* 마나: 확정 칸(선명) + 차는 중인 칸(반투명) + 칸 완성 순간 번쩍 + 선택 카드 비용 표시 */
+.bar.mana{--full:5;--frac:0;--need:0}
+.bar.mana .fill{width:calc(var(--full)*10%);background:linear-gradient(#2a7bef,#0f3fd0 55%,#0a2aa6);transition:none}
+.bar.mana .ghost{left:calc(var(--full)*10%);width:calc(var(--frac)*10%);background:linear-gradient(#5b93f2,#3560cf);opacity:.5}
+.bar.mana .edge{left:calc((var(--full) - 1)*10%);width:10%;background:linear-gradient(90deg,#ffffff40,#fff);opacity:0;transform-origin:left center;z-index:2}
+.bar.mana.gain .edge{animation:mana-gain .36s ease-out}
+.bar.mana.gain .resource-emblem{animation:emblem-pop .32s ease-out}
+.bar.mana.spend .track{animation:mana-spend .3s ease-out}
+.bar.mana .need{left:0;width:calc(var(--need)*10%);border:1.5px solid #ffffffe6;border-radius:calc(var(--u)*5);opacity:0;z-index:3;transition:width .14s,opacity .14s}
+.bar.mana.has-need .need{opacity:1}
+.bar.mana.has-need.short .need{border-color:#ff8f8fe6}
+.bar.health .lag{width:var(--amount,50%);background:#ffe9ef;opacity:.7;transition:width .55s .28s ease-out}
+.bar.health .fill{background:linear-gradient(#e3306f,#bd1152)}
+.bar .track:after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#0000002e calc(10% - 1px),#0000002e 10%)}
+.resource-emblem{position:absolute;z-index:5;pointer-events:none}
+.resource-emblem img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.resource-emblem b{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--u)*21.5);line-height:1;font-weight:900;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 0 2px #0008,0 1px 1px #0009}
+.resource-emblem b.two-digits{font-size:calc(var(--u)*19.5);letter-spacing:-.09em}
+.bar.mana .resource-emblem{left:calc(var(--u)*-31.1);top:calc(var(--u)*-14.2);width:calc(var(--u)*49.2);height:calc(var(--u)*49.2)}
+.bar.mana .resource-emblem b{left:45.3%;top:59%}
+.bar.health .resource-emblem{left:calc(var(--u)*-30);top:calc(var(--u)*-10);width:calc(var(--u)*46.8);height:calc(var(--u)*46.8)}
+.bar.health .resource-emblem b{left:50%;top:50.5%}
+.portrait{position:absolute;left:200px;top:649px;width:155.3px;height:178px;z-index:7}
+.portrait .avatar{position:absolute;left:10.3%;top:15.4%;width:79.3%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#101a20}
+.portrait .ring{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.portrait strong{position:absolute;z-index:3;left:17%;right:17%;top:92%;transform:translateY(-50%);font-size:10px;line-height:1.2;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portrait.enemy{left:auto;right:35px;top:22px;width:155.3px;height:178px}
+.hand{position:absolute;left:378.7px;top:667.3px;display:flex;gap:15.5px;z-index:5}
+.hand .card{width:82.3px;height:126.8px}
+.hand .card:hover{transform:translateY(-9px)}
+.hand .card.selected{transform:translateY(-9px)}
+.hand .card.unaffordable .art{filter:saturate(.35) brightness(.65)}
+.hand .card.drawing{animation:draw .45s both}
+.chatbox{position:absolute;left:937px;top:551px;width:296px;background:#0000008c;padding:7px 8px 0;font-size:8px;line-height:1.6;z-index:6;color:#e4dfd1}
+.chatbox div{height:57px;overflow:auto}
+.chatbox input{display:block;width:calc(100% + 16px);margin:8px -8px 0;height:18px;font-size:7.5px;border:0;background:#0a0806d9;color:#fff;padding:0 9px}
+.chatbox b{color:#cd5ac8}
+.hint{position:absolute;left:380px;top:606px;width:520px;text-align:center;color:#ddcfad;font-size:9px;text-shadow:0 2px 3px #000;line-height:1.5;z-index:6}
+.hint button{background:#0b0e0bad;border:1px solid #7f7351;font-size:9px;margin:3px;padding:3px 10px}
+.banner{position:absolute;left:475px;top:150px;width:330px;height:123.1px;background:url('./assets/object_titke_backgrund.webp') center/contain no-repeat;color:#41301a;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:banner .4s}
+.banner b{font-size:18px}
+.banner small{margin-top:8px;font-size:10px}
+.battle-tooltip{position:absolute;left:475px;top:520px;width:330px;background:#0b100bf2;border:1px solid #8c784c;box-shadow:0 8px 25px #000a;padding:10px 14px;font-size:11px;z-index:22;pointer-events:none;animation:fade .15s}
+.battle-tooltip p{font-size:9.5px;line-height:1.7;color:#d9d1bc;margin:4px 0}
+.battle-tooltip small{font-size:8.5px;color:#aa9d7c}
+.pause-shade{position:absolute;inset:0;background:#0009;z-index:25;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.result{width:340px;text-align:center;padding:28px;background:linear-gradient(#101315ed,#080a08f2);border:1px solid #a08145;box-shadow:0 0 80px #000}
+.result h2{font-size:26px;color:#dfc886;margin:0 0 10px}
+.result p{font-size:11px;color:#c9c0a8;line-height:1.8}
+.result button{margin:5px;padding:6px 20px;font-size:11px}
+.report{font-size:9px;color:#9f957c}
+.vfx-canvas,.efk-canvas{position:absolute;left:0;top:0;width:1280px;height:834px;pointer-events:none;z-index:19}
+.fxlayer{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+/* 카드 발광(참고 영상 2): --glow 색은 상황별로 main.mjs 가 지정 */
+.card.vglow:before{content:'';position:absolute;inset:0;border-radius:5cqw;box-shadow:0 0 0 1.5px var(--glow),0 0 13px 4px var(--glow),inset 0 0 12cqw 1cqw var(--glow);z-index:3;pointer-events:none;animation:vglow .45s ease-in-out infinite alternate}
+.card.vflash:after{content:'';position:absolute;inset:0;border-radius:5cqw;background:#fff;box-shadow:0 0 18px 6px #ffffffb0;z-index:6;pointer-events:none;animation:vflash .52s ease-out forwards}
+.card.vpetrify .art{animation:vpetrify .56s ease-out}
+.card.burning{box-shadow:0 0 9px 2px #ff7a1e99;border-radius:5cqw}
+.card.frozen{box-shadow:0 0 9px 2px #8fdcffb0;border-radius:5cqw}
+.card.frozen .frame{filter:brightness(1.25) sepia(1) hue-rotate(165deg) saturate(2.2)}
+.portrait.vhurt,.objective.vhurt{animation:vhurt .4s ease-out}
+.fxfloat{position:absolute;transform:translate(-50%,-50%);font-size:21px;line-height:1;font-weight:900;color:#fff1d6;-webkit-text-stroke:.6px #3a1206;text-shadow:0 0 6px #ff6a2a,0 2px 3px #000;white-space:nowrap;animation:float .9s cubic-bezier(.2,.8,.3,1) forwards}
+.fxfloat.heal{color:#d9ffd0;-webkit-text-stroke:.6px #0b3a12;text-shadow:0 0 6px #3be06a,0 2px 3px #000}
+.fxring{position:absolute;border:2px solid #f4d193;box-shadow:0 0 14px #e9bb53;transform:translate(-50%,-50%);border-radius:50%;animation:ring .55s forwards}
+.fxring.cc{border-color:#77d9ff;box-shadow:0 0 15px #448cff}
+.fxring.heal{border-color:#8aff8a;box-shadow:0 0 15px #56db64}
+.fxring.fire{border-color:#ff8d32;box-shadow:0 0 28px #ff4b0e;animation:fire .65s forwards}
+.fxring.ability{border-color:#c79dff;box-shadow:0 0 20px #a677ed}
+.dust{position:absolute;width:6px;height:6px;border-radius:50%;background:#baa079;box-shadow:0 0 5px #b39a73;animation:dust .6s forwards}
+.projectile{position:absolute;height:4px;background:linear-gradient(90deg,transparent,#ffdc9c);box-shadow:0 0 10px #fcd078;transform-origin:left center;animation:bolt .3s forwards}
+.ghost{position:fixed;z-index:100;pointer-events:none;opacity:.9;filter:drop-shadow(0 20px 15px #0009);transform:translate(-50%,-55%) rotate(-3deg)}
+.toast{position:absolute;z-index:95;left:50%;bottom:40px;transform:translateX(-50%);padding:9px 16px;background:#10130fee;border:1px solid #a28b53;color:#f4e9d0;font-size:11px;animation:fade .2s;max-width:520px;text-align:center}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes draw{from{opacity:0;transform:translate(-180px,-70px) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes land{0%{opacity:0;transform:translateY(-50px) scale(1.5) rotate(-8deg)}65%{opacity:1;transform:translateY(3px) scale(.95)}100%{transform:scale(1)}}
+@keyframes attack{50%{transform:translateY(-12px) scale(1.08)}}
+@keyframes cast{50%{filter:drop-shadow(0 0 16px #aa91ff);transform:scale(1.09)}}
+@keyframes hurt{50%{filter:brightness(2) sepia(1) saturate(4)}}
+@keyframes stun{to{filter:drop-shadow(0 0 5px #6abbff)}}
+@keyframes depart{0%{filter:brightness(2.4)}35%{opacity:.9;filter:grayscale(1) brightness(.5)}100%{opacity:0;transform:scale(.82);filter:grayscale(1) brightness(.3)}}
+@keyframes float{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.3)}34%{transform:translate(-50%,-80%) scale(1)}100%{opacity:0;transform:translate(-50%,-190%) scale(.95)}}
+@keyframes vglow{from{opacity:.62}to{opacity:1}}
+@keyframes vflash{0%{opacity:0}16%{opacity:.96}100%{opacity:0}}
+@keyframes vpetrify{0%{filter:brightness(2.4)}16%{filter:grayscale(1) brightness(.34) contrast(1.3)}68%{filter:grayscale(1) brightness(.42) contrast(1.2)}100%{filter:none}}
+@keyframes vhurt{0%{filter:brightness(2.2) saturate(1.6)}100%{filter:none}}
+@keyframes mana-gain{0%{opacity:.98;transform:scaleX(1.3)}40%{opacity:.7;transform:scaleX(1.06)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes emblem-pop{35%{transform:scale(1.18)}}
+@keyframes mana-spend{0%{filter:brightness(2.3)}100%{filter:none}}
+@keyframes ring{from{width:10px;height:10px;opacity:1}to{width:120px;height:65px;opacity:0}}
+@keyframes fire{from{width:34px;height:86px;opacity:1;transform:translate(-50%,-20%) rotate(-10deg)}to{width:70px;height:10px;opacity:0;transform:translate(-50%,-100px) rotate(10deg)}}
+@keyframes dust{to{transform:translate(var(--dx),var(--dy)) scale(2);opacity:0}}
+@keyframes bolt{from{opacity:0;clip-path:inset(0 100% 0 0)}50%{opacity:1}to{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes banner{from{opacity:0;transform:scaleX(.3)}to{opacity:1;transform:scaleX(1)}}
+@keyframes battle-log-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ───────── 새 규칙 시험판 (.duel) ───────── */
+.duel .ghost-cell{visibility:hidden}
+.duel .cell>small{font-size:9px;color:#d1c29455}
+.duel .cell.can{border-color:#d3ed63;background:#b9d44430;box-shadow:0 0 14px #cee75b55;cursor:pointer}
+.duel .cell.picked{border-color:#7fc4ff;box-shadow:0 0 14px #7fc4ff88}
+.duel .cell .card{cursor:pointer}
+.duel .card.targetable{filter:drop-shadow(0 0 6px #ffe14a);animation:stun .45s infinite alternate}
+.duel .card .stars{color:#ffd95a;letter-spacing:-.5px;text-shadow:0 0 2px #000,0 1px 1px #000}
+.duel .timer{flex-direction:column;gap:3px;font-size:12px}
+.duel .timer b{font-size:14px}
+.duel .timer span{font-size:9.5px;color:#e9dfc6}
+.duel .hand{gap:8px}
+.duel .hand .card{width:74px;height:114px}
+.duel .hand.many{gap:5px}
+.duel .hand.many .card{width:62px;height:95.5px}
+.duel .hand .card.instant .frame{filter:drop-shadow(0 0 4px #ffd24a)}
+.duel .hint{top:580px;left:330px;width:620px;font-size:10.5px}
+.duel .hint small{display:block;margin-top:3px;font-size:8.5px;color:#cfc3a3}
+.duel-go{display:inline-block;margin:6px 0 2px!important;padding:7px 34px!important;font-size:13px!important;font-weight:700;color:#14100c!important;background:linear-gradient(#ffe38a,#e0b040)!important;border:1px solid #fff3c4!important;border-radius:3px}
+.traits{position:absolute;left:28px;top:230px;width:170px;font-size:8.5px;color:#d9d1bc;z-index:6}
+.traits h4{margin:0 0 5px;font-size:10px;color:#f1e3b6;font-weight:700}
+.trait{margin-bottom:4px;padding:5px 7px;background:#0a0d0c99;border-left:2px solid #5a5a4a;line-height:1.45}
+.trait b{display:block;font-size:9.5px;color:#b9b39f}
+.trait.on{border-left-color:#d3ed63;background:#10160cc4}
+.trait.on b{color:#d3ed63}
+.foe-note{position:absolute;left:280px;top:206px;width:720px;text-align:center;font-size:8.5px;color:#cbbf9f;text-shadow:0 1px 2px #000;z-index:6;pointer-events:none}
+.unit-pop{position:absolute;z-index:40;transform:translate(-50%,-100%);display:flex;flex-direction:column;gap:3px;padding:5px;background:#0b0e0cf2;border:1px solid #a89057;box-shadow:0 8px 24px #000a}
+.unit-pop button{padding:6px 12px;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(#4fd41a,#34b40b);border-radius:3px;white-space:nowrap}
+.unit-pop button+button{background:linear-gradient(#1b8dff,#0050f2)}
+.duel-tip{left:28px;top:420px;width:215px;font-size:10.5px}
+.duel-tip p{font-size:9px}
+.duel-help{width:430px}
+.deck-choice{position:absolute;left:190px;top:120px;width:900px;text-align:center;color:#f4ead2}
+.deck-choice h2{margin:0 0 8px;font-size:24px;color:#f1d98c}
+.deck-choice>p{font-size:11px;color:#d7cdb4;margin:0 0 22px}
+.deck-options{display:flex;gap:24px;justify-content:center;margin-bottom:22px}
+.deck-options>button{width:400px;padding:20px 22px;text-align:left;background:#0b1114e0;border:1px solid #8c784c;color:#f4ead2}
+.deck-options>button:hover{border-color:#ffe38a}
+.deck-options h3{margin:0 0 6px;font-size:17px;color:#ffe38a}
+.deck-options p{font-size:10.5px;line-height:1.6;color:#d7cdb4;margin:0 0 12px}
+.deck-options .mini{display:flex;flex-wrap:wrap;gap:5px}
+.deck-options .mini span{padding:3px 7px;font-size:9.5px;background:#1d2a33;border-radius:2px}
+.deck-options .mini span.sp{background:#2d2440;color:#d9c8ff}
+.deck-choice>.linebtn{padding:6px 22px;font-size:11px}
+.duel-result{width:460px}
+.duel-result table{width:100%;margin:10px 0;border-collapse:collapse;font-size:10px;color:#e6dcc4}
+.duel-result th,.duel-result td{padding:4px 6px;border-bottom:1px solid #4a4130;text-align:right}
+.duel-result th:first-child,.duel-result td:first-child{text-align:left}
+.duel-result .report{font-size:9.5px;color:#cfc3a3}
+.duel-result .report b{color:#ffe38a}

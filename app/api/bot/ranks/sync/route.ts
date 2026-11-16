@@ -1,3 +1,4 @@
+import {halloweenRankMap} from '@/app/lib/halloween/server';
 import { NextRequest,NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { isValidBotRequest } from "@/app/lib/bot-auth";
@@ -15,10 +16,11 @@ export async function GET(request:NextRequest){
     const accounts=await prisma.discordAccount.findMany({
       where:{user:{status:"ACTIVE"}},orderBy:{id:"asc"},take:101,
       ...(cursor?{cursor:{id:cursor},skip:1}:{}),
-      select:{id:true,discordUserId:true,user:{select:{stats:{select:{tierScore:true}}}}},
+      select:{id:true,userId:true,discordUserId:true,user:{select:{stats:{select:{tierScore:true}}}}},
     });
     const page=accounts.slice(0,100);
-    return NextResponse.json({ok:true,updates:page.map(a=>({discordUserId:a.discordUserId,
+    const styles=await halloweenRankMap(page.map(a=>a.userId));
+    return NextResponse.json({ok:true,updates:page.map(a=>({discordUserId:a.discordUserId,halloweenRank:styles.has(a.userId),
       rank:getRank(a.user.stats?.tierScore??0).rank})),
       nextCursor:accounts.length>100?page.at(-1)!.id:null},{headers:{"Cache-Control":"no-store"}});
   }
@@ -39,8 +41,9 @@ export async function GET(request:NextRequest){
   }).slice(0,50);
   const ids=[...new Set(pending.map(p=>p.userId))];
   const stats=await prisma.userStats.findMany({where:{userId:{in:ids}},select:{userId:true,tierScore:true}});
+  const styles=await halloweenRankMap(ids);
   const scores=new Map(stats.map(s=>[s.userId,s.tierScore]));
-  return NextResponse.json({ok:true,updates:pending.map(p=>({...p,rank:getRank(scores.get(p.userId)??0).rank}))},
+  return NextResponse.json({ok:true,updates:pending.map(p=>({...p,halloweenRank:styles.has(p.userId),rank:getRank(scores.get(p.userId)??0).rank}))},
     {headers:{"Cache-Control":"no-store"}});
 }
 

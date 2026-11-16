@@ -54,9 +54,9 @@ export async function GET(request: NextRequest, { params }: Params) {
 
   const [snapshot, removalLogs] = await Promise.all([
     prisma.adminAuditLog.findFirst({ where: { targetType: "Scrim", targetId: scrim.id, action: "RANKED_BOT_ROSTER_SNAPSHOT" }, orderBy: { createdAt: "desc" } }),
-    prisma.adminAuditLog.findMany({ where: { targetType: "Scrim", targetId: scrim.id, action: "RANKED_ADMIN_PARTICIPANT_REMOVED" }, select: { afterData: true } }),
+    prisma.adminAuditLog.findMany({ where: { targetType: "Scrim", targetId: scrim.id, action:{in:["RANKED_ADMIN_PARTICIPANT_REMOVED","RANKED_ADMIN_PARTICIPANT_ADD_REQUESTED","RANKED_ADMIN_PARTICIPANT_ADDED","RANKED_ADMIN_PARTICIPANT_ADD_FAILED"]} },orderBy:[{createdAt:"asc"},{id:"asc"}], select: {action:true, afterData: true } }),
   ]);
-  const removed = new Set(removalLogs.map(x => (x.afterData as { discordUserId?: string } | null)?.discordUserId).filter((x): x is string => Boolean(x)));
+  const states=new Map<string,string>(); for(const l of removalLogs){const id=(l.afterData as {discordUserId?:string}|null)?.discordUserId;if(id)states.set(id,l.action);} const removed=new Set([...states].filter(([,v])=>v==="RANKED_ADMIN_PARTICIPANT_REMOVED").map(([id])=>id));
   const members = new Map<string, { discordUserId: string; name: string; status: string; rdsStatus: string | null; botStatus: string | null; removed: boolean }>();
   for (const p of scrim.participants) {
     const uid = p.user.discordAccount?.discordUserId;
@@ -134,8 +134,6 @@ export async function POST(request: NextRequest, { params }: Params) {
       ] } }, select: { action: true, afterData: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
     const history = logs.filter(l => (l.afterData as { discordUserId?: string } | null)?.discordUserId === discordUserId);
-    if (history.some(l => l.action === "RANKED_ADMIN_PARTICIPANT_REMOVED"))
-      return error("기존에 관리자 제외된 회원은 추가할 수 없습니다. 다른 회원을 선택해 주세요.", 409);
     const last = history.at(-1)?.action;
     if (last === "RANKED_ADMIN_PARTICIPANT_ADD_REQUESTED") return NextResponse.json({ ok: true, alreadyPending: true });
     if (last === "RANKED_ADMIN_PARTICIPANT_ADDED") return error("이미 추가된 사용자입니다. 봇 동기화를 확인해 주세요.", 409);
@@ -151,22 +149,25 @@ export async function POST(request: NextRequest, { params }: Params) {
 
   const [existing, previous, snapshot] = await Promise.all([
     prisma.scrimParticipant.findFirst({ where: { scrimId: scrim.id, user: { discordAccount: { is: { discordUserId } } }, status: { in: ["CONFIRMED", "WAITING"] } }, select: { id: true } }),
-    prisma.adminAuditLog.findFirst({ where: { action: "RANKED_ADMIN_PARTICIPANT_REMOVED", targetType: "Scrim", targetId: scrim.id, afterData: { path: ["discordUserId"], equals: discordUserId } } }),
+    prisma.adminAuditLog.findFirst({ where: { action:{in:["RANKED_ADMIN_PARTICIPANT_REMOVED","RANKED_ADMIN_PARTICIPANT_ADD_REQUESTED","RANKED_ADMIN_PARTICIPANT_ADDED","RANKED_ADMIN_PARTICIPANT_ADD_FAILED"]}, targetType: "Scrim", targetId: scrim.id, afterData: { path: ["discordUserId"], equals: discordUserId } },orderBy:[{createdAt:"desc"},{id:"desc"}] }),
     prisma.adminAuditLog.findFirst({ where: { action: "RANKED_BOT_ROSTER_SNAPSHOT", targetType: "Scrim", targetId: scrim.id }, orderBy: { createdAt: "desc" } }),
   ]);
-  if (previous) return NextResponse.json({ ok: true, alreadyRemoved: true });
+  if (previous?.action==="RANKED_ADMIN_PARTICIPANT_REMOVED") return NextResponse.json({ ok: true, alreadyRemoved: true });
   const botData = snapshot?.afterData as { members?: { discordUserId?: string }[] } | null;
   const foundInBot = Array.isArray(botData?.members) && botData.members.some(p => p.discordUserId === discordUserId);
   if (!existing && !foundInBot) return error("참가자 명단에서 사용자를 찾지 못했습니다. 봇 동기화 후 새로고침하세요.", 404);
   try {
     await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Scrim" WHERE id=${scrim.id} FOR UPDATE`;
       const latest = await tx.scrim.findUnique({ where: { id: scrim.id }, select: { status: true } });
       if (!latest || !["OPEN", "CLOSED", "TEAM_SELECTION"].includes(latest.status)) throw new Error("SCRIM_STATE_CHANGED");
+      const removedConfirmed=await tx.scrimParticipant.findFirst({where:{scrimId:scrim.id,status:"CONFIRMED",user:{discordAccount:{is:{discordUserId}}}},select:{id:true}});
+      if (removedConfirmed && ["CLOSED","TEAM_SELECTION"].includes(latest.status)) {const changed=await tx.$executeRaw`UPDATE "NgTeamDraft" SET state=state || '{"rosterDirty":true}'::jsonb,"updatedAt"=NOW() WHERE code=${code}`;
+        if(changed)await tx.scrimParticipant.updateMany({where:{scrimId:scrim.id,team:{not:null}},data:{team:null}});}
       await tx.scrimParticipant.updateMany({
         where: { scrimId: scrim.id, user: { discordAccount: { is: { discordUserId } } }, status: { in: ["CONFIRMED", "WAITING"] } },
         data: { status: "REMOVED", team: null },
       });
-      if (latest.status === "TEAM_SELECTION") await tx.scrim.update({ where: { id: scrim.id }, data: { status: "CLOSED" } });
       await tx.adminAuditLog.create({ data: {
         adminId: auth.user?.id ?? null,
         action: "RANKED_ADMIN_PARTICIPANT_REMOVED", targetType: "Scrim", targetId: scrim.id,

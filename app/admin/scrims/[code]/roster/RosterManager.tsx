@@ -50,7 +50,7 @@ export default function RosterManager({ code }: { code: string }) {
 
   async function remove(member: Member) {
     if (busy || member.removed || !data?.editable) return;
-    const ok = window.confirm(`${member.name} (${member.discordUserId})\n\n이 소환사를 ${code}에서 제외할까요?\n경기 참가 및 팀 배정 명단에서 제외되며 되돌리려면 별도 복구가 필요합니다.`);
+    const ok = window.confirm(`${member.name} (${member.discordUserId})\n\n이 소환사를 ${code}에서 제외할까요?\n경기 참가 및 팀 배정 명단에서 제외되며 다시 추가할 수 있습니다. 확정 명단이 바뀌면 팀 뽑기가 처음부터 시작됩니다.`);
     if (!ok) return;
     setBusy(member.discordUserId);
     try {

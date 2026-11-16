@@ -1,3 +1,4 @@
+import {MAX_SHIELDS} from "@/app/lib/rank-config";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
@@ -34,7 +35,7 @@ export async function POST(request:Request){
        ]);
        const prev={score:stats?.tierScore??0,wins:stats?.wins??0,losses:stats?.losses??0,progress:defense?.progress??0,tickets:defense?.tickets??0,coins:String(wallet?.balance??BigInt(0))};
        let score=prev.score,wins=prev.wins,losses=prev.losses,progress=prev.progress,tickets=prev.tickets,coins=BigInt(prev.coins);
-       if(op==="SHIELD_ADD")score=Math.min(102,score+1);
+       if(op==="SHIELD_ADD")score=Math.min(MAX_SHIELDS,score+1);
        if(op==="SHIELD_SUB")score=Math.max(0,score-1);
        if(op==="TICKET_ADD")tickets=Math.min(2,tickets+1);
        if(op==="TICKET_SUB")tickets=Math.max(0,tickets-1);

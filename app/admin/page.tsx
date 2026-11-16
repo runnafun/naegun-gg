@@ -53,7 +53,7 @@ export default function AdminPage(){
  useEffect(()=>{
   if(!user)return;
   setError("");
-  const load=tab==="dashboard"||tab==="scrims"||tab==="notices"?refreshOverview:tab==="members"||tab==="rewards"?()=>refreshMembers("",1):tab==="banners"?refreshBanners:tab==="activity"?refreshLogs:tab==="admins"?refreshAdmins:null;
+  const load=tab==="scrims"?async()=>setOverview(await requestJSON("/api/admin/console/overview?only=scrims")):tab==="dashboard"||tab==="notices"?refreshOverview:tab==="members"||tab==="rewards"?()=>refreshMembers("",1):tab==="banners"?refreshBanners:tab==="activity"?refreshLogs:tab==="admins"?refreshAdmins:null;
   load?.().catch(e=>setError(String(e.message||e)));
  },[user,tab,refreshOverview,refreshBanners,refreshLogs,refreshAdmins]);
  async function login(e:FormEvent){e.preventDefault();setError("");try{await requestJSON("/api/admin/login",jsonOpts("POST",{username,password}));window.location.reload();}catch(e){setError((e as Error).message);}}

@@ -5,6 +5,8 @@ import type {
   ScrimListResponse,
 } from "./types";
 
+const cutoff=()=>new Date(Date.now()-5*60*60*1000);
+const activeStatuses=["OPEN","CLOSED","TEAM_SELECTION","IN_PROGRESS"];
 const PUBLIC_STATUSES: PublicScrimStatus[] = [
   "OPEN",
   "CLOSED",
@@ -174,6 +176,13 @@ export async function getScrims(
           in: includeHistory ? PUBLIC_STATUSES : ["OPEN", "CLOSED", "TEAM_SELECTION", "IN_PROGRESS"],
         };
 
+  if(includeHistory&&!includeParticipants){
+    const rows=await prisma.scrim.findMany({where:{...(type?{type}:{}),status:statusFilter as any},orderBy:{createdAt:"desc"},take:Math.min(200,Math.max(1,limit)),
+      select:{id:true,code:true,type:true,rule:true,status:true,bestOf:true,startAt:true,maxPlayers:true,forumThreadId:true,starterMessageId:true,createdAt:true,updatedAt:true}});
+    const counts=rows.length?await prisma.scrimParticipant.groupBy({by:["scrimId","status"],where:{scrimId:{in:rows.map(s=>s.id)},status:{in:["CONFIRMED","WAITING"]}},_count:{_all:true}}):[];
+    const numbers=new Map(counts.map(c=>[c.scrimId+":"+c.status,c._count._all]));
+    return {items:rows.map(s=>({...toPublicScrim(s),participantCount:numbers.get(s.id+":CONFIRMED")??0,waitingCount:numbers.get(s.id+":WAITING")??0})),total:rows.length,generatedAt:new Date().toISOString()};
+  }
   const scrims = await prisma.scrim.findMany({
     where: {
       ...(type ? { type } : {}),
@@ -181,10 +190,7 @@ export async function getScrims(
       ...(!includeHistory ? {
         AND: [
           { status: { notIn: ["FINISHED", "CANCELLED", "DELETED"] as any } },
-          { OR: [
-            { type: "RANKED" as const },
-            { type: "NORMAL" as const, createdAt: { gte: normalVisibleSince } },
-          ] },
+          {createdAt:{gt:normalVisibleSince}},
         ],
       } : {}),
     },
@@ -212,7 +218,7 @@ export async function getScrims(
 
         ...(includeParticipants
           ? { include: participantInclude() }
-          : {}),
+          : {select:{status:true}}),
       },
     },
   });
@@ -263,7 +269,7 @@ export async function getScrimByCode(
 
   if (
     !scrim ||
-    scrim.status === "DELETED"
+    scrim.status === "DELETED" || (activeStatuses.includes(scrim.status) && scrim.createdAt <= cutoff())
   ) {
     return null;
   }
@@ -299,6 +305,7 @@ export async function searchScrimsByCode(
   const scrims =
     await prisma.scrim.findMany({
       where: {
+        OR:[{createdAt:{gt:cutoff()}},{status:{in:["FINISHED","CANCELLED"]}}],
         code: {
           startsWith: query,
           mode: "insensitive",

@@ -63,8 +63,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     }),
   ]);
   const previous = last?.afterData as { members?: Member[] } | null;
-  if (JSON.stringify(previous?.members ?? null) !== JSON.stringify(members)) {
-    await prisma.adminAuditLog.create({ data: { action: "RANKED_BOT_ROSTER_SNAPSHOT", targetType: "Scrim", targetId: scrim.id, afterData: { members } } });
+  const canon = (v: unknown) => JSON.stringify(v, (_k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x);
+  if (canon(previous?.members ?? null) !== canon(members)) {
+    if (last) await prisma.adminAuditLog.update({ where: { id: last.id }, data: { afterData: { members } } });
+    else await prisma.adminAuditLog.create({ data: { action: "RANKED_BOT_ROSTER_SNAPSHOT", targetType: "Scrim", targetId: scrim.id, afterData: { members } } });
   }
   const states = new Map<string, Change>();
   for (const c of changes) {

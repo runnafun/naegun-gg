@@ -46,7 +46,7 @@ export default function RankingTable({ users }: { users: RankingUser[] }) {
               </div>
 
               <div className="ranking-cell ranking-internal-rank">
-                {user.internalRank}
+                {user.internalRankImage&&<img src={user.internalRankImage} alt={`${user.internalRank.split(" ")[0]} 랭크`} width={42} height={42} loading="lazy" className="ranking-rank-image"/>}<span className="ranking-rank-progress">{user.internalRank.replace(/^[A-FS]\s*/i, "")}</span>
               </div>
 
               <div className="ranking-cell ranking-solo-tier">

@@ -10,97 +10,24 @@ export type HomeRankingUser = {
   avatarUrl: string;
 };
 
-const RANKS = [
-  "F", "E", "D", "C", "B", "A", "S"
-];
+const DEFAULT_AVATAR = "https://cdn.discordapp.com/embed/avatars/0.png";
 
-const DEFAULT_AVATAR =
-  "https://cdn.discordapp.com/embed/avatars/0.png";
-
-export async function getHomeRankings():
-  Promise<HomeRankingUser[]> {
-
+// NAEGUN_HOME_DISCORD_AVATAR_V1: the caller supplies the actual live top ten.
+export async function getHomeRankingAvatars(puuids: string[]): Promise<Map<string, string>> {
+  if (puuids.length === 0) return new Map<string, string>();
   const accounts = await prisma.riotAccount.findMany({
-    where: {
-      user: {
-        status: { not: "DELETED" },
-      },
-    },
+    where: { puuid: { in: puuids }, user: { status: "ACTIVE" } },
     select: {
       puuid: true,
-      gameName: true,
-      tagLine: true,
-      linkedAt: true,
-
-      user: {
-        select: {
-          defenseStats: {
-            select: { progress: true },
-          },
-
-          stats: {
-            select: {
-              wins: true,
-              losses: true,
-            },
-          },
-
-          discordAccount: {
-            select: {
-              discordUserId: true,
-              avatarHash: true,
-            },
-          },
-        },
-      },
+      user: { select: { discordAccount: { select: { discordUserId: true, avatarHash: true } } } },
     },
   });
-
-  accounts.sort((a, b) =>
-    (b.user.defenseStats?.progress ?? 0) -
-    (a.user.defenseStats?.progress ?? 0) ||
-
-    (b.user.stats?.wins ?? 0) -
-    (a.user.stats?.wins ?? 0) ||
-
-    (a.user.stats?.losses ?? 0) -
-    (b.user.stats?.losses ?? 0) ||
-
-    a.linkedAt.getTime() -
-    b.linkedAt.getTime() ||
-
-    a.puuid.localeCompare(b.puuid)
-  );
-
-  return accounts.slice(0, 9).map((account, index) => {
-    const progress = Math.max(
-      0,
-      Math.floor(
-        account.user.defenseStats?.progress ?? 0
-      )
-    );
-
-    const tier = RANKS[
-      Math.min(6, Math.floor(progress / 20))
-    ];
-
-    const discord =
-      account.user.discordAccount;
-
-    const avatar = discord
-      ? getDiscordAvatarUrl(discord)
-      : null;
-
-    return {
-      puuid: account.puuid,
-      rank: index + 1,
-      gameName: account.gameName,
-      tagLine: account.tagLine,
-      tier,
-
-      avatarUrl: avatar
-        ? avatar.replace("?size=128", "?size=512")
-        : DEFAULT_AVATAR,
-    };
-  });
+  return new Map(accounts.map((account) => {
+    const discord = account.user.discordAccount;
+    const avatar = discord ? getDiscordAvatarUrl(discord) : null;
+    const fallback = discord
+      ? `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(discord.discordUserId) >> BigInt(22)) % BigInt(6))}.png`
+      : DEFAULT_AVATAR;
+    return [account.puuid, avatar ? avatar.replace("?size=128", "?size=512") : fallback];
+  }));
 }

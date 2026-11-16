@@ -59,10 +59,10 @@ export async function POST(
     return fail("SCRIM_ALREADY_STARTED_OR_FINISHED", 409);
 
   const removals = await prisma.adminAuditLog.findMany({
-    where: { action: "RANKED_ADMIN_PARTICIPANT_REMOVED", targetType: "Scrim", targetId: scrim.id },
-    select: { afterData: true },
+    where: { action:{in:["RANKED_ADMIN_PARTICIPANT_REMOVED","RANKED_ADMIN_PARTICIPANT_ADD_REQUESTED","RANKED_ADMIN_PARTICIPANT_ADDED","RANKED_ADMIN_PARTICIPANT_ADD_FAILED"]}, targetType: "Scrim", targetId: scrim.id },
+    orderBy:[{createdAt:"asc"},{id:"asc"}],select: { action:true,afterData: true },
   });
-  const blocked = new Set(removals.map(x => (x.afterData as { discordUserId?: string } | null)?.discordUserId));
+  const states=new Map<string,string>(); for(const l of removals){const id=(l.afterData as {discordUserId?:string}|null)?.discordUserId;if(id)states.set(id,l.action);} const blocked=new Set([...states].filter(([,v])=>v==="RANKED_ADMIN_PARTICIPANT_REMOVED").map(([id])=>id));
   if (members.some(m => blocked.has(m.discordUserId)))
     return fail("ADMIN_REMOVED_PARTICIPANT_REFRESH_REQUIRED", 409);
 
@@ -83,10 +83,15 @@ export async function POST(
 
   try {
     const result = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Scrim" WHERE id=${scrim.id} FOR UPDATE`;
       const latest = await tx.scrim.findUnique({ where: { id: scrim.id }, select: { type: true, status: true } });
       if (!latest || latest.type !== "RANKED" || !["OPEN", "CLOSED", "TEAM_SELECTION"].includes(latest.status))
         throw new Error("SCRIM_STATE_CHANGED");
 
+      const before=await tx.scrimParticipant.findMany({where:{scrimId:scrim.id,status:"CONFIRMED"},select:{userId:true}});
+      const after=new Set(confirmed.map(m=>accountsByDiscord.get(m.discordUserId)!.userId));
+      if(latest.status!=="OPEN"&&(before.length!==after.size||before.some(m=>!after.has(m.userId)))){const changed=await tx.$executeRaw`UPDATE "NgTeamDraft" SET state=state || '{"rosterDirty":true}'::jsonb,"updatedAt"=NOW() WHERE code=${code}`;
+        if(changed)await tx.scrimParticipant.updateMany({where:{scrimId:scrim.id,team:{not:null}},data:{team:null}});}
       // Discord 명단에서 빠진 사람은 완전히 삭제하지 않고 취소 상태로 기록
       const canceled = await tx.scrimParticipant.updateMany({
         where: {

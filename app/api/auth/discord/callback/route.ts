@@ -213,10 +213,12 @@ export async function GET(
           account.user.role,
       });
 
+    const requestedReturn = request.cookies.get('naegun_login_return')?.value ?? '/';
+    const loginReturn = (requestedReturn==='/halloween'||/^\/team-draft\/[RT][A-Z0-9]+$/.test(requestedReturn)) ? requestedReturn : '/';
     const response =
       NextResponse.redirect(
         new URL(
-          "/",
+          loginReturn,
           appUrl,
         ),
       );
@@ -242,6 +244,7 @@ export async function GET(
       },
     );
 
+    response.cookies.set('naegun_login_return','',{path:'/',maxAge:0,httpOnly:true,sameSite:'lax'});
     return response;
   } catch (error) {
     console.error(

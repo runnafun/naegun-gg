@@ -1,4 +1,5 @@
 "use client";
+import LotoCardNav from "./LotoCardNav";
 
 import Link from "next/link";
 import InventoryModal from "@/app/components/shop/InventoryModal";
@@ -204,6 +205,7 @@ export default function UserMenu() {
       className="user-menu-wrap"
       ref={menuRef}
     >
+      <LotoCardNav allowed={isAdmin && user.status === "ACTIVE"} />
       <button
         type="button"
         className="user-menu-trigger"

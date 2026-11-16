@@ -1,3 +1,5 @@
+import {grantHalloweenBox} from '@/app/lib/halloween/server';
+import {MAX_SHIELDS} from "@/app/lib/rank-config";
 import { prisma } from "@/app/lib/prisma";
 import {applyShopSettlementEffects} from "@/app/lib/naegun-shop-db";
 import { applyProtection, applyRankResult, getRank, loadRankSettlement } from "@/app/lib/ranked-rewards";
@@ -44,11 +46,13 @@ export async function settleRankedAutomatically(code:string):Promise<{
       const isMvp=p.userId===info.suggestedMvp;
       const isAce=p.userId===info.suggestedAce;
       const stats=await tx.userStats.findUnique({where:{userId:p.userId}});
+      await tx.defenseStats.upsert({where:{userId:p.userId},create:{userId:p.userId},update:{}});
+      await tx.$queryRaw`SELECT "userId" FROM "DefenseStats" WHERE "userId"=${p.userId} FOR UPDATE`;
       const defense=await tx.defenseStats.findUnique({where:{userId:p.userId}});
       const shopEffect=await applyShopSettlementEffects(tx,info.scrim.id,p.userId,win,stats?.tierScore??0);
       const rank=applyRankResult(stats?.tierScore??0,win,defense?.tickets??0);
       if(shopEffect.shield&&!win){rank.after=rank.before;rank.usedTicket=false;rank.afterRank=getRank(rank.after);}
-      if(shopEffect.double&&win){rank.after=Math.min(102,rank.before+2);rank.afterRank=getRank(rank.after);}
+      if(shopEffect.double&&win){rank.after=Math.min(MAX_SHIELDS,rank.before+2);rank.afterRank=getRank(rank.after);}
       const protection=applyProtection(defense?.progress??0,
         (defense?.tickets??0)-(rank.usedTicket?1:0),5+(isMvp?50:0)+(isAce?25:0));
       const streak=win?(stats?.currentStreak??0)+1:0;
@@ -72,7 +76,8 @@ export async function settleRankedAutomatically(code:string):Promise<{
         description:`${normalized} BO3 ${win?"승리":"패배"} 자동 보상`,
         createdById:null}});
       await tx.scrimParticipant.update({where:{id:p.id},data:{isMvp,isAce}});
-      records.push({userId:p.userId,discordUserId:p.user.discordAccount!.discordUserId,
+      const halloweenBoxes=await grantHalloweenBox(tx,info.scrim.id,p.userId,finishedAt);
+      records.push({halloweenBoxes,userId:p.userId,discordUserId:p.user.discordAccount!.discordUserId,
         team:p.team,win,oldScore:rank.before,newScore:rank.after,
         oldRank:getRank(rank.before),newRank:getRank(rank.after),usedTicket:rank.usedTicket,
         progress:protection.progress,tickets:protection.tickets,earnedTicket:protection.earned,
