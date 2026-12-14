@@ -108,9 +108,19 @@ export async function POST(request: Request) {
       const beforeLp = old?.evaluationLpOffset ?? 0;
       const nextLp = hasDelta ? beforeLp + change : change;
       if (!Number.isSafeInteger(nextLp) || Math.abs(nextLp) > 1000000) throw new Error("LP_OUT_OF_RANGE");
-      const baseTier = replaceBase ? parsedBase?.tier ?? null : old?.evaluationBaseTier ?? null;
-      const baseRank = replaceBase ? parsedBase?.rank ?? null : old?.evaluationBaseRank ?? null;
-      const baseLp = replaceBase ? parsedBase?.lp ?? null : old?.evaluationBaseLp ?? null;
+      // NGG_TOP_RATING_LOCK_V1: 기준 티어를 비우면 현재 솔로랭크를 따라 내려가므로,
+      // 회원이 등록한 탑레이팅이 있으면 비우지 않고 탑레이팅으로 되돌린다.
+      const registered = await tx.adminAuditLog.findFirst({
+        where: { action: "TOP_RATING_REGISTERED", targetType: "User", targetId: userId },
+        select: { id: true },
+      });
+      const fallback = registered && old?.peakTier
+        ? { tier: old.peakTier, rank: old.peakRank, lp: old.peakLp ?? 0 }
+        : null;
+      const nextBase = replaceBase ? parsedBase ?? fallback : null;
+      const baseTier = replaceBase ? nextBase?.tier ?? null : old?.evaluationBaseTier ?? null;
+      const baseRank = replaceBase ? nextBase?.rank ?? null : old?.evaluationBaseRank ?? null;
+      const baseLp = replaceBase ? nextBase?.lp ?? null : old?.evaluationBaseLp ?? null;
       const current = { tier: user.riotAccount?.soloTier, rank: user.riotAccount?.soloRank, lp: user.riotAccount?.soloLp };
       const currentBase = baseTier ? { tier: baseTier, rank: baseRank, lp: baseLp } : current;
       if (tierToAbsoluteLp(currentBase) === null) throw new Error("NO_VALID_BASE_TIER");

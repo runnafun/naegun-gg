@@ -1,0 +1,998 @@
+/* ==================================================
+   NGG_RATING_V2 — 별점(익명) · 한줄평(작성자 공개)
+   내전.GG 기존 화면(프로필 요약 박스, 흰색 버튼, 평면 다크 톤)에 맞춘 스타일
+================================================== */
+
+/* ---------- 별 표시 ---------- */
+
+.ngg-stars {
+  position: relative;
+
+  display: inline-block;
+
+  flex: none;
+
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 1px;
+
+  white-space: nowrap;
+
+  vertical-align: middle;
+}
+
+.ngg-stars-base {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.ngg-stars-fill {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  overflow: hidden;
+
+  color: #f5c451;
+}
+
+
+/* ---------- 프로필 상단: 닉네임 아래 별점 ---------- */
+
+.profile-result-user-info p.ngg-hero-rating {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.ngg-hero-rating .ngg-stars {
+  font-size: 17px;
+}
+
+.ngg-hero-rating b {
+  color: #fff;
+
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ngg-hero-rating small {
+  color: rgba(255, 255, 255, 0.5);
+
+  font-size: 12px;
+}
+
+
+/* ---------- 프로필: 한줄 평가 박스 (프로필 요약과 같은 박스) ---------- */
+
+.profile-result-summary.ngg-review-box {
+  margin-top: 18px;
+}
+
+.ngg-review-box .profile-result-summary-title {
+  gap: 14px;
+}
+
+.ngg-review-count {
+  color: rgba(255, 255, 255, 0.5);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ngg-review-write,
+.ngg-match-rate-row > button {
+  height: 34px;
+
+  margin-left: auto;
+  padding: 0 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+
+  background: #fff;
+
+  color: #222;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.ngg-review-write:hover,
+.ngg-match-rate-row > button:hover {
+  background: #e9e9e9;
+}
+
+.ngg-review-form {
+  position: relative;
+
+  z-index: 2;
+
+  padding: 16px 22px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ngg-review-form-row {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.ngg-review-form input {
+  min-width: 0;
+  height: 42px;
+
+  padding: 0 12px;
+
+  flex: 1;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+
+  background: #1c1c1c;
+
+  color: #fff;
+
+  font-size: 14px;
+}
+
+.ngg-review-form input:focus {
+  border-color: rgba(255, 255, 255, 0.55);
+
+  outline: 0;
+}
+
+.ngg-review-form input:disabled {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ngg-review-form i {
+  flex: none;
+
+  color: rgba(255, 255, 255, 0.4);
+
+  font-size: 11px;
+  font-style: normal;
+}
+
+.ngg-review-form button {
+  flex: none;
+
+  height: 42px;
+
+  padding: 0 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+
+  background: #fff;
+
+  color: #222;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.ngg-review-form button:disabled {
+  opacity: 0.4;
+
+  cursor: default;
+}
+
+.ngg-review-form button.ngg-review-form-delete {
+  border-color: rgba(223, 31, 51, 0.6);
+
+  background: transparent;
+
+  color: #ff8b97;
+}
+
+.ngg-review-list {
+  position: relative;
+
+  z-index: 2;
+
+  margin: 0;
+  padding: 10px 22px 14px;
+
+  list-style: none;
+
+  max-height: 330px;
+
+  overflow-y: auto;
+}
+
+.ngg-review-list li {
+  min-height: 62px;
+
+  padding: 10px 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ngg-review-list li:last-child {
+  border-bottom: 0;
+}
+
+.ngg-review-list p {
+  min-width: 0;
+
+  margin: 0;
+
+  flex: 1;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  font-size: 14px;
+  line-height: 1.45;
+
+  overflow-wrap: anywhere;
+}
+
+.ngg-review-author {
+  width: 240px;
+  min-width: 0;
+
+  flex: none;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 프로필 아이콘 + 장착 테두리 (내전정보 표와 같은 방식) */
+.ngg-review-avatar {
+  position: relative;
+
+  width: 36px;
+  height: 36px;
+
+  margin: 0 4px;
+
+  flex: none;
+
+  isolation: isolate;
+}
+
+.ngg-review-avatar > img:not(.ng-shop-frame-deco) {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+
+  object-fit: cover;
+}
+
+.ngg-review-avatar > .ng-shop-frame-deco {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: 142.42003%;
+  height: 142.42003%;
+  max-width: none;
+  max-height: none;
+
+  transform: translate(-50%, -50%);
+
+  border: 0;
+  border-radius: 0;
+
+  object-fit: contain;
+
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+.ngg-review-author b {
+  min-width: 0;
+
+  overflow: hidden;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-review-author b span {
+  margin-left: 3px;
+
+  color: rgba(255, 255, 255, 0.5);
+
+  font-weight: 500;
+}
+
+.ngg-review-author:hover b {
+  text-decoration: underline;
+}
+
+.ngg-review-date {
+  flex: none;
+
+  color: rgba(255, 255, 255, 0.42);
+
+  font-size: 12px;
+}
+
+.ngg-review-delete {
+  flex: none;
+
+  height: 26px;
+
+  padding: 0 9px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  font-size: 11px;
+
+  cursor: pointer;
+}
+
+.ngg-review-delete:hover {
+  border-color: #df1f33;
+
+  color: #ff8b97;
+}
+
+.ngg-review-empty {
+  margin: 0;
+  padding: 34px 22px;
+
+  color: rgba(255, 255, 255, 0.5);
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+
+/* ---------- 모달 ---------- */
+
+.ngg-rate-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 1000;
+
+  padding: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.ngg-rate-modal {
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 36px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #292929;
+
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+
+  color: #fff;
+
+  font-family: var(--font-noto-sans-kr), Arial, sans-serif;
+  text-align: left;
+}
+
+.ngg-rate-title {
+  flex: none;
+
+  height: 56px;
+
+  padding: 0 12px 0 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: #151515;
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ngg-rate-modal button {
+  font-family: inherit;
+
+  cursor: pointer;
+}
+
+.ngg-rate-close {
+  width: 36px;
+  height: 36px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.6);
+
+  font-size: 24px;
+  line-height: 1;
+}
+
+.ngg-rate-close:hover {
+  color: #fff;
+}
+
+.ngg-rate-body {
+  padding: 20px 22px 22px;
+
+  overflow-y: auto;
+}
+
+.ngg-rate-target {
+  margin: 0 0 16px;
+
+  color: #fff;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.ngg-rate-target span {
+  margin-left: 5px;
+
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ngg-rate-note {
+  margin: 0;
+  padding: 22px 0 10px;
+
+  color: rgba(255, 255, 255, 0.62);
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+.ngg-rate-scrims {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+
+  max-height: 330px;
+
+  overflow-y: auto;
+}
+
+.ngg-rate-scrims button {
+  width: 100%;
+  min-height: 52px;
+
+  margin-bottom: 6px;
+  padding: 0 14px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  border: 1px solid transparent;
+
+  background: #1c1c1c;
+
+  color: #fff;
+
+  text-align: left;
+}
+
+.ngg-rate-scrims button:hover,
+.ngg-rate-scrims button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+
+  outline: 0;
+}
+
+.ngg-rate-scrims strong,
+.ngg-rate-scrim-chosen strong {
+  min-width: 58px;
+
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ngg-rate-scrims span,
+.ngg-rate-scrim-chosen span {
+  min-width: 0;
+
+  flex: 1;
+
+  color: rgba(255, 255, 255, 0.58);
+
+  font-size: 12px;
+}
+
+.ngg-rate-scrims em {
+  flex: none;
+
+  color: rgba(255, 255, 255, 0.75);
+
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.ngg-rate-scrims em.done {
+  color: #f5c451;
+}
+
+.ngg-rate-scrim-chosen {
+  min-height: 46px;
+
+  padding: 0 14px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  background: #1c1c1c;
+}
+
+.ngg-rate-scrim-chosen button {
+  flex: none;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.ngg-rate-picker {
+  margin-top: 22px;
+
+  display: flex;
+  justify-content: center;
+
+  gap: 6px;
+}
+
+.ngg-rate-picker button {
+  width: 48px;
+  height: 48px;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.18);
+
+  font-size: 40px;
+  line-height: 1;
+
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.ngg-rate-picker button.on {
+  color: #f5c451;
+}
+
+.ngg-rate-picker button:hover {
+  transform: scale(1.12);
+}
+
+.ngg-rate-picker button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.ngg-rate-picked {
+  margin: 8px 0 20px;
+
+  color: rgba(255, 255, 255, 0.66);
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+.ngg-rate-comment {
+  display: block;
+}
+
+.ngg-rate-comment > span {
+  margin-bottom: 8px;
+
+  display: flex;
+  align-items: baseline;
+
+  gap: 6px;
+
+  color: rgba(255, 255, 255, 0.66);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ngg-rate-comment small {
+  color: rgba(255, 255, 255, 0.4);
+
+  font-size: 11px;
+}
+
+.ngg-rate-comment i {
+  margin-left: auto;
+
+  color: rgba(255, 255, 255, 0.4);
+
+  font-size: 11px;
+  font-style: normal;
+}
+
+.ngg-rate-comment input {
+  width: 100%;
+  height: 42px;
+
+  padding: 0 12px;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+
+  background: #1c1c1c;
+
+  color: #fff;
+
+  font-size: 14px;
+}
+
+.ngg-rate-comment input:focus {
+  border-color: rgba(255, 255, 255, 0.55);
+
+  outline: 0;
+}
+
+.ngg-rate-hint {
+  margin: 10px 0 0;
+
+  color: rgba(255, 255, 255, 0.4);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ngg-rate-hint.ngg-rate-anon {
+  margin-top: 0;
+
+  text-align: center;
+}
+
+.ngg-rate-actions button.ngg-rate-danger {
+  margin-right: auto;
+
+  border-color: rgba(223, 31, 51, 0.6);
+
+  color: #ff8b97;
+}
+
+.ngg-rate-error {
+  margin: 12px 0 0;
+
+  color: #ff8b97;
+
+  font-size: 12px;
+}
+
+.ngg-rate-actions {
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 8px;
+}
+
+.ngg-rate-actions button {
+  height: 38px;
+
+  padding: 0 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+
+  background: transparent;
+
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ngg-rate-actions button.ngg-rate-primary {
+  background: #fff;
+
+  color: #222;
+}
+
+.ngg-rate-actions button:disabled {
+  opacity: 0.4;
+
+  cursor: default;
+}
+
+
+/* ---------- 내전정보: 닉네임 옆 별점 / 별점 남기기 ---------- */
+
+.ngg-match-stars {
+  flex: none;
+
+  color: #f5c451;
+
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.ngg-match-stars.none {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.ngg-match-rate {
+  margin-top: 44px;
+}
+
+.ngg-match-rate .match-lookup-section-title small {
+  margin-left: 10px;
+
+  color: rgba(255, 255, 255, 0.5);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  letter-spacing: 0;
+}
+
+.ngg-match-rate-row {
+  min-height: 58px;
+
+  padding: 8px 20px 8px 24px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+
+  background: rgba(42, 42, 42, 0.95);
+
+  color: rgba(255, 255, 255, 0.9);
+
+  font-size: 12px;
+}
+
+.ngg-match-rate-row:nth-child(odd) {
+  background: rgba(36, 36, 36, 0.95);
+}
+
+.ngg-match-rate-player {
+  min-width: 0;
+
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.ngg-match-rate-player img {
+  width: 34px;
+  height: 34px;
+
+  flex: none;
+
+  border-radius: 50%;
+
+  object-fit: cover;
+}
+
+.ngg-match-rate-player span {
+  min-width: 0;
+
+  overflow: hidden;
+
+  color: #fff;
+
+  font-weight: 650;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-match-rate-team {
+  width: 52px;
+
+  flex: none;
+
+  color: #6fb4ff;
+
+  font-size: 11px;
+}
+
+.ngg-match-rate-team.enemy {
+  color: #ff8b97;
+}
+
+.ngg-match-rate-mine {
+  width: 110px;
+
+  flex: none;
+
+  color: rgba(255, 255, 255, 0.38);
+
+  font-size: 11px;
+
+  text-align: right;
+}
+
+.ngg-match-rate-row > button {
+  flex: none;
+
+  min-width: 78px;
+
+  margin-left: 0;
+}
+
+
+/* ---------- 팀 뽑기: 평가도 아래 별점 ---------- */
+
+.draft-stars {
+  display: block;
+
+  margin-top: 2px;
+
+  color: #f5c451;
+
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.draft-stars.none {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+
+/* ---------- 모바일 ---------- */
+
+@media (max-width: 800px) {
+  .profile-result-user-info p.ngg-hero-rating {
+    justify-content: center;
+  }
+
+  .ngg-review-box .profile-result-summary-title {
+    height: auto;
+    min-height: 56px;
+
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    flex-wrap: wrap;
+  }
+
+  .ngg-review-list {
+    padding: 6px 16px 10px;
+  }
+
+  .ngg-review-form {
+    padding: 12px 16px;
+  }
+
+  .ngg-review-form i {
+    display: none;
+  }
+
+  .ngg-review-form button {
+    padding: 0 14px;
+  }
+
+  .ngg-review-list li {
+    flex-wrap: wrap;
+
+    gap: 6px 12px;
+  }
+
+  .ngg-review-author {
+    width: auto;
+    max-width: 68%;
+
+    gap: 10px;
+  }
+
+  .ngg-review-date {
+    margin-left: auto;
+  }
+
+  .ngg-review-list p {
+    flex-basis: 100%;
+
+    order: 3;
+  }
+
+  .ngg-match-rate .match-lookup-section-title small {
+    margin: 6px 0 0;
+
+    display: block;
+  }
+
+  .ngg-match-rate-row {
+    padding: 8px 12px;
+
+    gap: 10px;
+  }
+
+  .ngg-match-rate-team {
+    display: none;
+  }
+
+  .ngg-match-rate-mine {
+    width: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .ngg-rate-picker button {
+    width: 42px;
+    height: 42px;
+
+    font-size: 34px;
+  }
+
+  .ngg-match-rate-mine > span:not(.ngg-stars) {
+    display: none;
+  }
+}

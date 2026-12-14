@@ -14,13 +14,13 @@ const TABS:Record<string,{title:string;intro:string}>={
  dashboard:{title:"운영 대시보드",intro:"지금 처리해야 할 일과 서비스 상태를 한눈에 확인합니다."},
  scrims:{title:"내전 관리",intro:"전체 모집·마감·팀 편성·BO3 정산과 트래커 상태를 관리합니다."},
  members:{title:"회원 관리",intro:"Discord·Riot 계정 연결 및 내전랭크·보유 재화를 조회합니다."},
- rewards:{title:"보상·재화",intro:"회원 여러 명을 선택해 랭크 방패·보호권·GG코인을 일괄 조정합니다."},
+ rewards:{title:"보상·재화",intro:"회원 여러 명을 선택해 랭크 트로피·보호권·GG코인을 일괄 조정합니다."},
  banners:{title:"메인 이벤트 배너",intro:"업로드한 이미지와 링크를 메인 페이지에 즉시 반영합니다."},
  notices:{title:"공지·이벤트",intro:"Discord에서 동기화된 공지사항 및 공개 상태를 확인합니다."},
  activity:{title:"운영 기록",intro:"관리자 변경, 보상 지급, 경기 정산 내역을 추적합니다."},
  admins:{title:"관리자 계정",intro:"권한과 관리자 로그인 계정을 관리합니다."},
 };
-const choices=[{id:"SHIELD_ADD",label:"랭크 방패 +1"},{id:"SHIELD_SUB",label:"랭크 방패 -1"},{id:"TICKET_ADD",label:"보호권 +1"},{id:"TICKET_SUB",label:"보호권 -1"},{id:"PROGRESS_ADD",label:"보호 게이지 +%"},{id:"COINS_ADD",label:"GG코인 지급"},{id:"COINS_SUB",label:"GG코인 차감"},{id:"WIN_ADD",label:"승리 기록 +1"},{id:"LOSS_ADD",label:"패배 기록 +1"}];
+const choices=[{id:"SHIELD_ADD",label:"랭크 트로피 +1"},{id:"SHIELD_SUB",label:"랭크 트로피 -1"},{id:"TICKET_ADD",label:"보호권 +1"},{id:"TICKET_SUB",label:"보호권 -1"},{id:"PROGRESS_ADD",label:"보호 게이지 +%"},{id:"COINS_ADD",label:"GG코인 지급"},{id:"COINS_SUB",label:"GG코인 차감"},{id:"WIN_ADD",label:"승리 기록 +1"},{id:"LOSS_ADD",label:"패배 기록 +1"}];
 async function requestJSON(url:string,init?:RequestInit){const res=await fetch(url,{cache:"no-store",...init});const data=await res.json().catch(()=>({}));if(!res.ok||data.ok===false)throw new Error(data.error||`HTTP ${res.status}`);return data;}
 const jsonOpts=(method:string,data:unknown):RequestInit=>({method,headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
 const formatDate=(s:string)=>{try{return new Date(s).toLocaleString("ko-KR");}catch{return s;}};

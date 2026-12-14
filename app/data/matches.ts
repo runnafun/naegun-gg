@@ -194,6 +194,8 @@ export type MatchSearchResult = {
 
 export type MatchPlayer = {
   frameSku?: string|null;
+  /* NGG_RATING_V2: 받은 별점 평균 (없으면 null) */
+  ratingAverage?: number | null;
   id: number;
 
   nickname: string;

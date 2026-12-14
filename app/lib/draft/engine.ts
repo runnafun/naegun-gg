@@ -1,4 +1,4 @@
-export type Player={id:string;discordId:string;name:string;avatar:string;background?:string;frame:string|null;tier:string;rank:string;rankImage?:string;evaluation:string;position:string;power:number;gameName?:string;tagLine?:string;mainPosition?:string;subPosition?:string};
+export type Player={id:string;discordId:string;name:string;avatar:string;background?:string;frame:string|null;tier:string;rank:string;rankImage?:string;evaluation:string;stars?:string;position:string;power:number;gameName?:string;tagLine?:string;mainPosition?:string;subPosition?:string};
 export type Ban={id:string;name:string;image:string;round:number};
 export type Chat={id:number;userId:string;name:string;text:string;team:number|null;at:number};
 export type Room={code:string;scrimId:string|null;demoOwner:string|null;players:Player[];captains:string[];teams:string[][];first:number;blue:number;phase:'WAITING'|'DRAW'|'SIDE'|'PICK'|'BAN'|'REVEAL'|'DONE';deadline:number;turn:number;revision:number;presence:Record<string,number>;bans:(Ban|null)[];chat:Chat[];lastChat:Record<string,number>;returnUrl:string;rosterDirty?:boolean;teamsSaved?:boolean};
@@ -23,12 +23,14 @@ export function pick(r:Room,ids:string[],now:number){
  const available=new Set(remaining(r).map(p=>p.id));
  if(ids.length!==TURNS[r.turn].count||new Set(ids).size!==ids.length||ids.some(id=>!available.has(id)))throw Error('선택할 인원을 다시 확인해주세요.');
  r.teams[currentTeam(r)].push(...ids);r.turn++;
- r.phase=r.turn===TURNS.length?'BAN':'PICK';r.deadline=now+(r.phase==='BAN'?BAN_SECONDS*1000:60000);
+ // NGG_NO_BAN_PICK_V1: 밴 금지 챔피언 선택 단계 없이 바로 완료한다.
+ if(r.turn===TURNS.length){r.phase='DONE';r.deadline=0}else{r.phase='PICK';r.deadline=now+60000}
 }
 export function advance(r:Room,now:number,random:()=>number){
  if(r.phase==='WAITING'&&connectedCount(r,now)>=9){
   r.first=random()<.5?0:1;r.phase='DRAW';r.deadline=now+5000;return;
  }
+ if(r.phase==='BAN'||r.phase==='REVEAL'){r.phase='DONE';r.deadline=0;return}
  if(!r.deadline||now<r.deadline)return;
  if(r.phase==='DRAW'){r.phase='SIDE';r.deadline=now+10000}
  else if(r.phase==='SIDE'){r.blue=random()<.5?0:1;r.phase='PICK';r.deadline=now+60000}
@@ -36,8 +38,7 @@ export function advance(r:Room,now:number,random:()=>number){
   const pool=remaining(r).map(p=>p.id),ids:string[]=[];
   while(ids.length<TURNS[r.turn].count)ids.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
   pick(r,ids,now);
- }else if(r.phase==='BAN'){r.phase='REVEAL';r.deadline=now+10000}
- else if(r.phase==='REVEAL'){r.phase='DONE';r.deadline=0}
+ }
 }
 export function act(r:Room,userId:string,body:{action:string;revision?:number;ids?:string[];side?:string;text?:string;ban?:Ban},now:number){
  if(!r.players.some(p=>p.id===userId))throw Error('참가자만 이용할 수 있습니다.');

@@ -8,6 +8,10 @@ import type {
 import MatchRuleGuide from
   "./MatchRuleGuide";
 
+// NGG_RATING_V2
+import MatchRatingPanel from "@/app/components/rating/MatchRatingPanel";
+import "@/app/components/rating/rating.css";
+
 // naegun-ranked-teams-view-v1
 type Props = {
   match: MatchLookupData;
@@ -56,10 +60,9 @@ export default function MatchLookupResult({
         </section>
 
         {draft&&<section className="match-lookup-rule-area">
-          <h2 className="match-lookup-section-title">팀 뽑기 · 밴 금지 안내</h2>
-          <p>{draft.phase==='DONE'?'팀 뽑기 완료 · 트래커 연결 후 내전시작':draft.phase==='REVEAL'?'밴 금지 선택 완료':['BAN'].includes(draft.phase)?'팀 배정 완료 · 밴 금지 챔피언 선택 중':'팀 뽑기 진행 중'}</p>
-          {['REVEAL','DONE'].includes(draft.phase)&&<div style={{display:'flex',gap:24,flexWrap:'wrap',marginTop:16}}>{draft.bans.filter(b=>b!==null).map((ban,i)=><div key={i} style={{display:'flex',alignItems:'center',gap:12}}><img src={ban.image} alt={ban.name} width={52} height={52}/><strong>{ban.name} · {ban.round}라운드 밴 금지</strong></div>)}{!draft.bans.some(Boolean)&&<p>선택된 밴 금지 챔피언이 없습니다.</p>}</div>}
-          <p style={{marginTop:12}}>밴 금지는 해당 챔피언을 금지할 수 없다는 뜻입니다. 플레이 라인은 팀원끼리 정해주세요.</p>
+          <h2 className="match-lookup-section-title">팀 뽑기 안내</h2>
+          <p>{draft.phase==='DONE'?'팀 뽑기 완료 · 트래커 연결 후 내전시작':'팀 뽑기 진행 중'}</p>
+          <p style={{marginTop:12}}>플레이 라인은 팀원끼리 정해주세요.</p>
         </section>}
         <section className="match-lookup-players">
           <h2 className="match-lookup-section-title">
@@ -139,6 +142,10 @@ export default function MatchLookupResult({
                           player.nickname
                         }
                       </span>
+
+                      <em className={`ngg-match-stars${player.ratingAverage ? "" : " none"}`}>
+                        {player.ratingAverage ? `★ ${player.ratingAverage.toFixed(1)}` : "☆ -"}
+                      </em>
                     </Link>
                   ) : (
                     <div className="match-lookup-player">
@@ -157,6 +164,10 @@ export default function MatchLookupResult({
                           player.nickname
                         }
                       </span>
+
+                      <em className={`ngg-match-stars${player.ratingAverage ? "" : " none"}`}>
+                        {player.ratingAverage ? `★ ${player.ratingAverage.toFixed(1)}` : "☆ -"}
+                      </em>
                     </div>
                   )}
 
@@ -243,6 +254,17 @@ export default function MatchLookupResult({
             </div>
           ))}
         </section>
+
+        <MatchRatingPanel
+          code={match.code}
+          type={match.matchType === "랭크내전" ? "RANKED" : "NORMAL"}
+          players={match.players.map((player) => ({
+            nickname: player.nickname,
+            gameName: player.gameName,
+            tagLine: player.tagLine,
+            profileIcon: player.profileIcon,
+          }))}
+        />
       </div>
     </section>
   );

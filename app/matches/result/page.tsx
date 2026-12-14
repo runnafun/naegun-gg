@@ -2,6 +2,9 @@ import {draftResult} from '@/app/lib/draft/result';
 import {lookupHistory} from "@/app/lib/match-lookup-history";
 import {coalesce} from "@/app/lib/match-lookup-cache";
 import {getFrameMap} from "@/app/lib/naegun-shop-db";
+// NGG_RATING_V2
+import {getRatingSummaries} from "@/app/lib/user-rating";
+import {absoluteLpLabel,adjustedAbsoluteLp} from "@/app/lib/balance-lp";
 import "@/app/components/shop/naegun-shop-ui.css";
 import { getLiveRankingRows } from "../../lib/live-rank";
 import { matchRules } from "../../data/matchRules";
@@ -460,12 +463,22 @@ async function loadMatchLookup(code:string) {
   }
 
   const ngFrames=await getFrameMap(participants.map((p:any)=>p.puuid).filter(Boolean));
+  const ngRatings=await getRatingSummaries(participants.map((p:any)=>p.userId));
+  // 티어평가도 = 등록한 탑레이팅(없으면 현재 솔로랭크) + 관리자 보정 LP. 프로필·팀 배정과 같은 계산.
+  const ngEvaluation=(p:any)=>{
+    const base=p.evaluationBaseTier
+      ?{tier:p.evaluationBaseTier,rank:p.evaluationBaseRank,lp:p.evaluationBaseLp}
+      :{tier:p.currentTier,rank:p.currentRank,lp:p.currentLp};
+    const score=adjustedAbsoluteLp(base,p.evaluationLpOffset??0);
+    return score===null?"-":absoluteLpLabel(score);
+  };
 
   const players: MatchPlayer[] =
     participants.map(
       (player: any, index: number) => ({
         id: index + 1,
         frameSku:ngFrames[player.puuid]??null,
+        ratingAverage:ngRatings.get(player.userId)?.average??null,
 
         nickname:
           player.riotId ??
@@ -545,14 +558,7 @@ async function loadMatchLookup(code:string) {
           ),
 
         tierEvaluation:
-          player.tierEvaluation !==
-            null &&
-          player.tierEvaluation !==
-            undefined
-            ? String(
-                player.tierEvaluation,
-              )
-            : "-",
+          ngEvaluation(player),
 
         recentWinRate:
           player.puuid

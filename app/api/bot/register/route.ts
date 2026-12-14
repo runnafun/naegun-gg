@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/app/lib/prisma";
 import { isValidBotRequest } from "@/app/lib/bot-auth";
+import { findSubAccountByPuuid } from "@/app/lib/sub-account";
+import { parseTopRating } from "@/app/lib/top-rating";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +34,9 @@ type RegisterBody = {
 
   mainPosition?: PositionValue;
   subPosition?: PositionValue;
+
+  // 회원이 직접 등록하는 탑레이팅. 생략하면 기존 값을 건드리지 않는다.
+  topRating?: unknown;
 };
 
 function isValidPosition(value: unknown): value is PositionValue {
@@ -134,6 +139,26 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const hasTopRating =
+    body.topRating !== undefined && body.topRating !== null;
+  const topRating = hasTopRating
+    ? parseTopRating(body.topRating)
+    : null;
+
+  if (hasTopRating && !topRating) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "INVALID_TOP_RATING",
+        message:
+          "탑레이팅 값이 올바르지 않습니다.",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
   const now = new Date();
 
   try {
@@ -226,6 +251,12 @@ export async function POST(request: NextRequest) {
         duplicatePuuid &&
         duplicatePuuid.userId !== userId
       ) {
+        throw new Error("RIOT_ACCOUNT_ALREADY_LINKED");
+      }
+
+      // 부계정으로 등록된 Riot 계정은 본계정으로 등록할 수 없다.
+      // 일반 중복과 같은 응답을 써서 부계정 여부가 드러나지 않게 한다.
+      if (await findSubAccountByPuuid(puuid)) {
         throw new Error("RIOT_ACCOUNT_ALREADY_LINKED");
       }
 
@@ -371,6 +402,57 @@ export async function POST(request: NextRequest) {
           },
         });
 
+      /*
+       * 6. 탑레이팅 저장
+       *
+       * 등록한 탑레이팅은 티어평가도와 팀 밸런스의 기준 티어가 된다.
+       * 현재 솔로랭크가 바뀌어도 이 값은 자동으로 변하지 않는다.
+       * 관리자 보정 LP(evaluationLpOffset)는 그대로 유지한다.
+       */
+      if (topRating) {
+        const before = await tx.balanceProfile.findUnique({
+          where: { userId },
+          select: {
+            peakTier: true, peakRank: true, peakLp: true,
+            evaluationBaseTier: true, evaluationBaseRank: true, evaluationBaseLp: true,
+          },
+        });
+
+        const values = {
+          peakTier: topRating.tier,
+          peakRank: topRating.rank,
+          peakLp: topRating.lp,
+          evaluationBaseTier: topRating.tier,
+          evaluationBaseRank: topRating.rank,
+          evaluationBaseLp: topRating.lp,
+        };
+
+        await tx.balanceProfile.upsert({
+          where: { userId },
+          create: { userId, ...values },
+          update: values,
+        });
+
+        const changed =
+          !before ||
+          (Object.keys(values) as (keyof typeof values)[]).some(
+            (key) => before[key] !== values[key],
+          );
+
+        if (changed) {
+          await tx.adminAuditLog.create({
+            data: {
+              action: "TOP_RATING_REGISTERED",
+              targetType: "User",
+              targetId: userId,
+              reason: "회원 탑레이팅 등록",
+              ...(before ? { beforeData: before } : {}),
+              afterData: { ...values, discordUserId },
+            },
+          });
+        }
+      }
+
       return {
         userId,
 
@@ -383,6 +465,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       ok: true,
       registered: true,
+      topRatingSaved: Boolean(topRating),
+      topRating,
 
       user: {
         id: result.userId,

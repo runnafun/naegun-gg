@@ -108,6 +108,14 @@ function toPublicScrim(
 
               tierEvaluation:
                 p.user?.balanceProfile?.tierEvaluation ?? null,
+              evaluationBaseTier:
+                p.user?.balanceProfile?.evaluationBaseTier ?? null,
+              evaluationBaseRank:
+                p.user?.balanceProfile?.evaluationBaseRank ?? null,
+              evaluationBaseLp:
+                p.user?.balanceProfile?.evaluationBaseLp ?? null,
+              evaluationLpOffset:
+                p.user?.balanceProfile?.evaluationLpOffset ?? 0,
               scrimRankScore:
                 p.user?.balanceProfile?.scrimRankScore ?? 50,
 

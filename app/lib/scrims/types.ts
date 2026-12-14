@@ -26,6 +26,10 @@ export type PublicScrimParticipant = {
   peakLp: number | null;
 
   tierEvaluation: number | null;
+  evaluationBaseTier?: string | null;
+  evaluationBaseRank?: string | null;
+  evaluationBaseLp?: number | null;
+  evaluationLpOffset?: number;
   scrimRankScore: number;
 
   wins: number;

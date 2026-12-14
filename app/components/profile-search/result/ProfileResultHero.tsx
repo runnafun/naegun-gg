@@ -6,12 +6,17 @@ import {
 
 import ProfileRefreshButton from "./ProfileRefreshButton";
 import {frameImage} from "@/app/lib/naegun-shop-products";
+// NGG_RATING_V2
+import RateButton from "@/app/components/rating/RateButton";
+import Stars from "@/app/components/rating/Stars";
+import "@/app/components/rating/rating.css";
 
 
 type Props = {
   profile: ProfileData;
   frameSku?: string|null;
   shopTitle?: string|null;
+  rating?: { average: number; count: number };
 };
 
 
@@ -122,7 +127,7 @@ function evaluationRank(profile: ProfileData) {
 }
 
 export default function ProfileResultHero({
-  profile,frameSku,shopTitle,
+  profile,frameSku,shopTitle,rating,
 }: Props) {
   const evaluated = evaluationRank(profile);
 
@@ -163,9 +168,12 @@ export default function ProfileResultHero({
               </h1>
 
 
-              <button type="button">
-                티어평가 요청하기
-              </button>
+              <RateButton
+                kind="stars"
+                gameName={profile.gameName}
+                tagLine={profile.tagLine}
+                label="별점 추가하기"
+              />
 
               <ProfileRefreshButton
                 gameName={profile.gameName}
@@ -175,8 +183,16 @@ export default function ProfileResultHero({
             </div>
 
 
-            <p>
-              내전.GG에 등록된 소환사입니다.
+            <p className="ngg-hero-rating">
+              <Stars value={rating?.average ?? 0} />
+              {rating && rating.count > 0 ? (
+                <>
+                  <b>{rating.average.toFixed(1)}</b>
+                  <small>평가 {rating.count}개</small>
+                </>
+              ) : (
+                <small>아직 받은 별점이 없습니다</small>
+              )}
             </p>            {shopTitle && <p className="ng-custom-title">✦ {shopTitle}</p>}
 
           </div>

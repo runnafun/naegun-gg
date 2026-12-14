@@ -17,6 +17,11 @@ import {
 
 import "./profile-result.css";
 
+// NGG_RATING_V2
+import ProfileReviews from "../../components/rating/ProfileReviews";
+import { getProfileRating } from "../../lib/user-rating";
+import { getSession } from "../../lib/auth";
+
 
 type Props = {
   searchParams: Promise<{
@@ -57,6 +62,9 @@ export default async function ProfileResultPage({
 
 
   const ngStyle=await getPublicStyleForPuuid(profile.puuid);
+  const ngRating=await getProfileRating(profile.puuid);
+  const ngSession=await getSession().catch(()=>null);
+  const ngCanDelete=ngSession?.role==="ADMIN"||ngSession?.role==="SUPER_ADMIN";
 
   return (
     <main className="profile-result-page">
@@ -73,6 +81,7 @@ export default async function ProfileResultPage({
         profile={profile}
         frameSku={ngStyle.frameSku}
         shopTitle={ngStyle.title}
+        rating={ngRating.summary}
       />
 
 
@@ -82,6 +91,13 @@ export default async function ProfileResultPage({
 
           <ProfileSummary
             profile={profile}
+          />
+
+          <ProfileReviews
+            gameName={profile.gameName}
+            tagLine={profile.tagLine}
+            reviews={ngRating.reviews}
+            canDelete={ngCanDelete}
           />
 
 

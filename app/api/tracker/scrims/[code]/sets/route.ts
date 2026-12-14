@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { settleRankedAutomatically } from "@/app/lib/ranked-auto-settlement";
 import { getTrackerPrincipal } from "@/app/lib/tracker-desktop-auth";
-import { loadTrackerScrim, getTrackerRoster, normalizeRiotId } from "@/app/lib/tracker-access";
+import { loadTrackerScrim, getTrackerIdentities, normalizeRiotId } from "@/app/lib/tracker-access"; // sub-account
 export const dynamic = "force-dynamic";
 const reply = (error:string, status:number) => NextResponse.json({ok:false,error},{status});
 const compact = (v:unknown) => typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.round(v*100)/100) : 0;
@@ -38,20 +38,22 @@ export async function POST(request:NextRequest,context:{params:Promise<{code:str
   if (!Array.isArray(body.players) || body.players.length !== 10 ||
     typeof body.gameTime !== "number" || body.gameTime < 60 || body.gameTime > 21600)
     return reply("INCOMPLETE_GAME_DATA",400);
-  const roster = await getTrackerRoster(scrim);
-  const known = new Map(roster.map(p=>[normalizeRiotId(p.riotId),p.team]));
+  // 게임 속 Riot ID는 본계정일 수도, 등록된 부계정일 수도 있다. 둘 다 같은 회원으로 인정한다.
+  const identities = await getTrackerIdentities(scrim);
   const sides = new Map<string,string>();
   const ids = new Set<string>();
+  const members = new Set<string>();
   for (const p of body.players) {
     if (typeof p.riotId !== "string" || !["ORDER","CHAOS"].includes(p.team)) return reply("INVALID_PLAYER",400);
     const id = normalizeRiotId(p.riotId);
-    if (ids.has(id) || !known.has(id)) return reply("PLAYER_ROSTER_MISMATCH",409);
-    ids.add(id);
-    const side = sides.get(known.get(id)!);
+    const who = identities.get(id);
+    if (ids.has(id) || !who || members.has(who.userId)) return reply("PLAYER_ROSTER_MISMATCH",409);
+    ids.add(id); members.add(who.userId);
+    const side = sides.get(who.team);
     if (side && side !== p.team) return reply("TEAM_SIDE_MISMATCH",409);
-    sides.set(known.get(id)!,p.team);
+    sides.set(who.team,p.team);
   }
-  if (ids.size !== 10 || sides.size !== 2 || sides.get("A")===sides.get("B")) return reply("TEAM_SIDE_MISMATCH",409);
+  if (members.size !== 10 || sides.size !== 2 || sides.get("A")===sides.get("B")) return reply("TEAM_SIDE_MISMATCH",409);
   if (body.verifiedBy === "game_end_auto") {
     const endings = (body.endEvents ?? []).filter(e=>e.EventName==="GameEnd");
     const outcomes = new Set(endings.map(e=>String(e.Result??"").toLowerCase()));
@@ -63,14 +65,18 @@ export async function POST(request:NextRequest,context:{params:Promise<{code:str
   }
   const principal = await getTrackerPrincipal(request);
   if (!principal) return reply("UNAUTHORIZED",401);
-  if (normalizeRiotId(String(body.collectorName??"")) !== normalizeRiotId(principal.riotId))
+  // 제출자는 로그인한 회원 본인이어야 한다 (본계정 또는 본인 부계정으로 접속).
+  const collectorIdentity = identities.get(normalizeRiotId(String(body.collectorName??"")));
+  if (!collectorIdentity || collectorIdentity.userId !== principal.userId)
     return reply("COLLECTOR_ACCOUNT_MISMATCH",409);
   const event = {submitterDiscordUserId:principal.discordUserId,submitterUserId:principal.userId,
     code,set:body.set,winner:body.winner,verifiedBy:body.verifiedBy,
-    gameTime:compact(body.gameTime),collectorName:body.collectorName??null,
+    gameTime:compact(body.gameTime),collectorName:collectorIdentity.riotId,
     receivedAt:new Date().toISOString(),status:body.verifiedBy==="game_end_auto"?"AUTO_VERIFIED":"MANUAL_REVIEW",
     teamMapping:Object.fromEntries(sides),
-    players:body.players.map(p=>({riotId:p.riotId, team:p.team,
+    // 부계정으로 뛴 기록도 본계정 이름으로 저장한다. 부계정 이름은 어디에도 남기지 않는다.
+    players:body.players.map(p=>({riotId:identities.get(normalizeRiotId(p.riotId))!.riotId,
+      ...(identities.get(normalizeRiotId(p.riotId))!.viaSubAccount?{viaSubAccount:true}:{}), team:p.team,
       champion: String(p.champion??"").slice(0,80),kills:compact(p.kills),
       deaths:compact(p.deaths),assists:compact(p.assists),cs:compact(p.cs),
       vision:compact(p.vision),level:compact(p.level),

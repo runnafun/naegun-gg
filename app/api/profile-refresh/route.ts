@@ -22,58 +22,6 @@ const REFRESH_COOLDOWN_MS =
   30 * 1000;
 
 
-function rankValue(
-  tier?: string | null,
-  rank?: string | null,
-  lp = 0,
-) {
-  const tierScore:
-    Record<string, number> = {
-      IRON: 1,
-      BRONZE: 2,
-      SILVER: 3,
-      GOLD: 4,
-      PLATINUM: 5,
-      EMERALD: 6,
-      DIAMOND: 7,
-      MASTER: 8,
-      GRANDMASTER: 9,
-      CHALLENGER: 10,
-    };
-
-  const rankScore:
-    Record<string, number> = {
-      IV: 1,
-      III: 2,
-      II: 3,
-      I: 4,
-    };
-
-  if (!tier) {
-    return 0;
-  }
-
-  return (
-    (
-      tierScore[
-        tier.toUpperCase()
-      ] ?? 0
-    ) *
-      100000 +
-    (
-      rankScore[
-        (rank ?? "").toUpperCase()
-      ] ?? 0
-    ) *
-      10000 +
-    Math.max(
-      Number(lp) || 0,
-      0,
-    )
-  );
-}
-
-
 export async function POST(
   request: NextRequest,
 ) {
@@ -216,87 +164,10 @@ export async function POST(
 
 
     /*
-      갱신된 현재 티어 다시 조회
+      탑레이팅은 회원이 등록한 값으로 고정한다.
+      현재 티어가 올라도 여기서 자동으로 갱신하지 않는다.
+      (변경은 소환사 재등록 또는 관리자 수정으로만 가능)
     */
-    const refreshed =
-      await prisma.riotAccount.findUnique({
-        where: {
-          userId:
-            account.userId,
-        },
-      });
-
-
-    /*
-      탑레이팅은 현재 티어가
-      기존 최고 기록보다 높을 때만 갱신한다.
-    */
-    if (
-      refreshed?.soloTier
-    ) {
-      const balance =
-        await prisma.balanceProfile.findUnique({
-          where: {
-            userId:
-              account.userId,
-          },
-        });
-
-      const currentValue =
-        rankValue(
-          refreshed.soloTier,
-          refreshed.soloRank,
-          refreshed.soloLp ?? 0,
-        );
-
-      const peakValue =
-        rankValue(
-          balance?.peakTier,
-          balance?.peakRank,
-          balance?.peakLp ?? 0,
-        );
-
-      if (
-        currentValue >
-        peakValue
-      ) {
-        await prisma.balanceProfile.upsert({
-          where: {
-            userId:
-              account.userId,
-          },
-
-          create: {
-            userId:
-              account.userId,
-
-            peakTier:
-              refreshed.soloTier,
-
-            peakRank:
-              refreshed.soloRank,
-
-            peakLp:
-              refreshed.soloLp,
-          },
-
-          update: {
-            peakTier:
-              refreshed.soloTier,
-
-            peakRank:
-              refreshed.soloRank,
-
-            peakLp:
-              refreshed.soloLp,
-          },
-        });
-
-        console.log(
-          `[PROFILE REFRESH] 탑레이팅 갱신 ${refreshed.soloTier} ${refreshed.soloRank ?? ""} ${refreshed.soloLp ?? 0}LP`,
-        );
-      }
-    }
 
 
     console.log(

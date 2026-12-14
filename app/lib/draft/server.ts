@@ -7,6 +7,7 @@ import {frameImage} from '@/app/lib/naegun-shop-products';
 import {tierToAbsoluteLp,baseTierLabel,absoluteLpLabel} from '@/app/lib/balance-lp';
 import {getRank} from '@/app/lib/ranked-rewards';
 import {getTrackerConnection} from '@/app/lib/tracker-presence';
+import {getRatingSummaries,ratingText} from '@/app/lib/user-rating'; // NGG_RATING_V2
 import {act,advance,makeRoom,visible,currentTeam,remaining,TURNS,type Room,type Player,type Ban} from './engine';
 import {champions} from './champions';
 const riotIcon=(id:number|null|undefined)=>`https://ddragon.leagueoflegends.com/cdn/16.19.1/img/profileicon/${id??29}.png`;
@@ -37,7 +38,8 @@ export async function create(code:string,ownerDiscordId?:string,returnUrl='https
   if(!s||s.type!=='RANKED'||!['CLOSED','TEAM_SELECTION'].includes(s.status))throw Error('모집 마감 후 이용할 수 있습니다.');
   scrimId=s.id; if(s.participants.length!==10)throw Error('명단 변경 중 · 확정 참가자 '+s.participants.length+'/10명. 10명이 되면 같은 링크에서 다시 시작합니다.');
   const styles=await prisma.$queryRaw<{userId:string;frameSku:string|null}[]>`SELECT "userId","frameSku" FROM "NgShopStyle" WHERE "userId" IN (SELECT "userId" FROM "ScrimParticipant" WHERE "scrimId"=${s.id})`;
-  players=s.participants.map(p=>{const d=p.user.discordAccount,r=p.user.riotAccount,b=p.user.balanceProfile;if(!d||!r)throw Error('참가자 계정 연결이 필요합니다.');const tier={tier:r.soloTier,rank:r.soloRank,lp:r.soloLp};const base=b?.evaluationBaseTier?{tier:b.evaluationBaseTier,rank:b.evaluationBaseRank,lp:b.evaluationBaseLp}:tier;const score=tierToAbsoluteLp(base);const evaluationScore=score===null?null:Math.max(0,score+Math.trunc(b?.evaluationLpOffset??0));return {id:p.userId,discordId:d.discordUserId,name:d.globalName||d.username,avatar:riotIcon(r.profileIconId),background:getDiscordAvatarUrl(d)?.replace('size=128','size=512')||discordDefault(d.discordUserId),frame:frameImage(styles.find(x=>x.userId===p.userId)?.frameSku??'','full')||null,tier:baseTierLabel(tier),rank:getRank(p.user.stats?.tierScore??0).rank,evaluation:absoluteLpLabel(evaluationScore),gameName:r.gameName,tagLine:r.tagLine,mainPosition:p.mainPosition,subPosition:p.subPosition,position:`${p.mainPosition} / ${p.subPosition}`,power:evaluationScore??-1}});
+  const ratings=await getRatingSummaries(s.participants.map(p=>p.userId));
+  players=s.participants.map(p=>{const d=p.user.discordAccount,r=p.user.riotAccount,b=p.user.balanceProfile;if(!d||!r)throw Error('참가자 계정 연결이 필요합니다.');const tier={tier:r.soloTier,rank:r.soloRank,lp:r.soloLp};const base=b?.evaluationBaseTier?{tier:b.evaluationBaseTier,rank:b.evaluationBaseRank,lp:b.evaluationBaseLp}:tier;const score=tierToAbsoluteLp(base);const evaluationScore=score===null?null:Math.max(0,score+Math.trunc(b?.evaluationLpOffset??0));return {id:p.userId,discordId:d.discordUserId,name:d.globalName||d.username,avatar:riotIcon(r.profileIconId),background:getDiscordAvatarUrl(d)?.replace('size=128','size=512')||discordDefault(d.discordUserId),frame:frameImage(styles.find(x=>x.userId===p.userId)?.frameSku??'','full')||null,tier:baseTierLabel(tier),rank:getRank(p.user.stats?.tierScore??0).rank,evaluation:absoluteLpLabel(evaluationScore),stars:ratingText(ratings.get(p.userId)),gameName:r.gameName,tagLine:r.tagLine,mainPosition:p.mainPosition,subPosition:p.subPosition,position:`${p.mainPosition} / ${p.subPosition}`,power:evaluationScore??-1}});
  }
  const rankStyles=await halloweenRankMap(players.filter(p=>!p.id.startsWith('cpu-')).map(p=>p.id));
  players=players.map(p=>({...p,rankImage:rankArtwork(p.rank,rankStyles.has(p.id))}));
@@ -99,7 +101,7 @@ export async function mutate(code:string,userId:string,body:{action:string;revis
 }
 export async function state(code:string,userId:string){
  const r=await load(code);if(!r.players.some(p=>p.id===userId)){if(r.demoOwner)throw Error('연습 방입니다.');return visible(r,userId);}
- if((r.scrimId&&!r.teamsSaved&&['BAN','REVEAL','DONE'].includes(r.phase))||demoChatDue(r)||(r.deadline&&Date.now()>=r.deadline)||r.demoOwner&&['SIDE','PICK'].includes(r.phase))return mutate(code,userId,{action:'TICK'});
+ if(['BAN','REVEAL'].includes(r.phase)||(r.scrimId&&!r.teamsSaved&&['BAN','REVEAL','DONE'].includes(r.phase))||demoChatDue(r)||(r.deadline&&Date.now()>=r.deadline)||r.demoOwner&&['SIDE','PICK'].includes(r.phase))return mutate(code,userId,{action:'TICK'});
  return visible(r,userId);
 }
 export async function start(code:string){
