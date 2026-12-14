@@ -19,6 +19,8 @@ type HeaderProps = {
     | "halloween"
     | "shop"
     | "notice"
+    | "comp"
+    | "champions"
     | "contact";
 };
 
@@ -158,6 +160,10 @@ export default function Header({
           >
             내전랭킹
           </a>
+
+          {/* NGG_COMP_NAV_V3 */}
+          <a href="/champions" className={`nav-item ${active === "champions" ? "active" : ""}`}>챔피언</a>
+          <a href="/comp" className={`nav-item ${active === "comp" ? "active" : ""}`}>조합</a>
 
           {/* NAEGUN_ATTENDANCE_NAV_V1 */}
           <a href="/attendance" className="nav-item">출석체크</a>

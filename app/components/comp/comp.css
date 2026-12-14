@@ -1,0 +1,2155 @@
+/* ==================================================
+   NGG_COMP_V1 — 조합 체크
+   내전.GG 기존 화면(평면 다크, 제목 막대 #1e1f1e, 본문 #111211)에 맞춘 스타일
+================================================== */
+
+.ngg-comp-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #090a09;
+  color: #fff;
+}
+
+/* 기존 페이지(내전랭킹 등)와 같은 배경 히어로 */
+.ngg-comp-hero {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: url("/images/background_3.png") center top / cover no-repeat;
+}
+
+.ngg-comp-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.1) 40%,
+    rgba(9, 10, 9, 0.36) 62%,
+    rgba(9, 10, 9, 0.75) 84%,
+    #090a09 100%
+  );
+}
+
+.ngg-comp-hero-content {
+  position: relative;
+  z-index: 20;
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding-top: 150px;
+  text-align: center;
+}
+
+.ngg-comp-hero-content h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.ngg-comp-hero-content p {
+  margin: 14px 0 26px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+}
+
+.ngg-comp-section {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-top: -170px;
+  padding-bottom: 180px;
+}
+
+/* 다른 페이지와 동일한 1440px 기준 */
+.ngg-comp-inner {
+  width: min(1440px, calc(100% - 70px));
+  margin: 0 auto;
+}
+
+.ngg-comp-tabs {
+  margin-bottom: 14px;
+  display: flex;
+  gap: 4px;
+}
+
+.ngg-comp-tabs a {
+  height: 44px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(17, 18, 17, 0.85);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ngg-comp-tabs a:hover {
+  color: #fff;
+}
+
+.ngg-comp-tabs a.on {
+  background: #bbff19;
+  color: #111;
+}
+
+.ngg-comp-inner button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ngg-comp-inner a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ngg-comp-inner img {
+  display: block;
+}
+
+/* ---------- 선택 보드 ---------- */
+
+.ngg-comp-board {
+  padding: 18px 22px 20px;
+  background: #191a19;
+}
+
+.ngg-comp-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 28px;
+  align-items: end;
+}
+
+.ngg-comp-actions {
+  grid-column: 1 / -1;
+}
+
+.ngg-comp-team-title {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ngg-comp-team.mine .ngg-comp-team-title span {
+  color: #6fb4ff;
+}
+
+.ngg-comp-team.enemy .ngg-comp-team-title span {
+  color: #ff8b97;
+}
+
+.ngg-comp-team-title small {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ngg-comp-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ngg-comp-slot {
+  min-width: 0;
+  padding: 12px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  background: #111211;
+  color: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.ngg-comp-slot:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.ngg-comp-slot img,
+.ngg-comp-slot-empty {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.ngg-comp-slot-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #191a19;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 24px;
+}
+
+.ngg-comp-slot em {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.ngg-comp-slot strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-slot:not(.filled) strong {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+}
+
+.ngg-comp-add-enemy {
+  width: 100%;
+  height: 118px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+}
+
+.ngg-comp-add-enemy:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+}
+
+.ngg-comp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ngg-comp-actions button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ngg-comp-actions button + button {
+  background: transparent;
+  color: #fff;
+}
+
+.ngg-comp-actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- 카드 ---------- */
+
+.ngg-comp-card {
+  margin-top: 18px;
+  background: #111211;
+}
+
+.ngg-comp-card-title {
+  min-height: 56px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1e1f1e;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ngg-comp-card-title small {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ngg-comp-card-body {
+  padding: 20px 22px 22px;
+}
+
+.ngg-comp-empty {
+  margin: 0;
+  padding: 30px 22px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ngg-comp-card-body .ngg-comp-empty {
+  padding: 14px 0;
+}
+
+.ngg-comp-verdict p {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ngg-comp-verdict p.ngg-comp-plan {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+}
+
+.ngg-comp-type {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: #bbff19;
+  color: #111;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ngg-comp-type.t-0 { background: #ff8b6b; }
+.ngg-comp-type.t-1 { background: #6fb4ff; }
+.ngg-comp-type.t-2 { background: #8fe3b0; }
+.ngg-comp-type.t-3 { background: #f5c451; }
+.ngg-comp-type.t-4 { background: #c9a2ff; }
+.ngg-comp-type.t-5 { background: #d9d9d9; }
+
+.ngg-comp-numbers,
+.ngg-comp-lengths {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ngg-comp-numbers > div,
+.ngg-comp-lengths > div {
+  min-width: 0;
+  padding: 14px 16px;
+  background: #191a19;
+}
+
+.ngg-comp-lengths {
+  margin-top: 10px;
+}
+
+.ngg-comp-lengths > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.ngg-comp-inner em {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.ngg-comp-numbers strong {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* 승률 표기: 높으면 파랑, 낮으면 빨강, 차이가 확인되지 않으면 기본색, 표본 부족이면 회색 */
+.ngg-comp-rate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ngg-comp-rate b {
+  font-weight: 800;
+}
+
+.ngg-comp-rate small {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+}
+
+.ngg-comp-rate.up b { color: #6fb4ff; }
+.ngg-comp-rate.down b { color: #ff8b97; }
+.ngg-comp-rate.none,
+.ngg-comp-rate.none b { color: rgba(255, 255, 255, 0.38); font-weight: 500; }
+
+.ngg-comp-checks {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ngg-comp-checks li {
+  padding: 11px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-left: 3px solid rgba(255, 255, 255, 0.25);
+  background: #191a19;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ngg-comp-checks li + li {
+  margin-top: 6px;
+}
+
+.ngg-comp-checks li.good { border-left-color: #6fb4ff; }
+.ngg-comp-checks li.warn { border-left-color: #ff8b97; }
+
+.ngg-comp-checks li span {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ngg-comp-checks li i {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.ngg-comp-champs {
+  margin-top: 18px;
+}
+
+.ngg-comp-champ {
+  min-height: 56px;
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ngg-comp-champ:last-child {
+  border-bottom: 0;
+}
+
+.ngg-comp-champ img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ngg-comp-champ > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ngg-comp-champ strong {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-inner h3 {
+  margin: 22px 0 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ngg-comp-pairs > div,
+.ngg-comp-lanes > div {
+  min-height: 44px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+
+.ngg-comp-pairs > div > span:first-child,
+.ngg-comp-lanes > div > span {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ngg-comp-pairs > div > span:first-child {
+  flex: 1;
+}
+
+.ngg-comp-pairs img,
+.ngg-comp-lanes img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.ngg-comp-lanes > div > em {
+  width: 34px;
+  flex: none;
+}
+
+.ngg-comp-lanes > div > span {
+  flex: 1;
+}
+
+.ngg-comp-lanes > div > b,
+.ngg-comp-versus > b {
+  flex: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ngg-comp-lanes .ngg-comp-rate {
+  width: 150px;
+  flex: none;
+  justify-content: flex-end;
+}
+
+.ngg-comp-versus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ngg-comp-versus p {
+  flex-basis: 100%;
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- 닮은 프로 경기 ---------- */
+
+.ngg-comp-game {
+  padding: 14px 16px;
+  background: #191a19;
+}
+
+.ngg-comp-game + .ngg-comp-game {
+  margin-top: 10px;
+}
+
+.ngg-comp-game-head {
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.ngg-comp-game-head strong {
+  font-size: 14px;
+}
+
+.ngg-comp-game-head span,
+.ngg-comp-game p {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.ngg-comp-game-row {
+  padding: 5px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ngg-comp-game-row em {
+  width: 150px;
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-game-row.ours em {
+  color: #fff;
+  font-weight: 700;
+}
+
+.ngg-comp-game-row span {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+
+.ngg-comp-game-row img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.ngg-comp-game-row.ours img {
+  opacity: 0.8;
+}
+
+.ngg-comp-game-row img.hit {
+  opacity: 1;
+  outline: 2px solid #bbff19;
+}
+
+.ngg-comp-game-row b {
+  width: 24px;
+  flex: none;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ngg-comp-game-row b.win { color: #6fb4ff; }
+.ngg-comp-game-row b.lose { color: #ff8b97; }
+
+.ngg-comp-game p {
+  margin: 8px 0 0;
+}
+
+.ngg-comp-game p a {
+  margin-left: 10px;
+  color: #bbff19;
+  text-decoration: underline;
+}
+
+.ngg-comp-source {
+  margin: 22px 2px 0;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.ngg-comp-source a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: underline;
+}
+
+/* ---------- 챔피언 선택 창 ---------- */
+
+.ngg-comp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.ngg-comp-picker {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 36px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #111211;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+}
+
+.ngg-comp-picker-head {
+  flex: none;
+  height: 56px;
+  padding: 0 12px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1e1f1e;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ngg-comp-picker-head button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.ngg-comp-picker-tools {
+  flex: none;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ngg-comp-picker-tools > input {
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  background: #191a19;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.ngg-comp-picker-tools > input:focus {
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: 0;
+}
+
+.ngg-comp-picker-tools label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ngg-comp-picker-grid {
+  padding: 0 18px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.ngg-comp-picker-grid button {
+  min-width: 0;
+  padding: 8px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+}
+
+.ngg-comp-picker-grid button:hover:not(:disabled),
+.ngg-comp-picker-grid button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: #191a19;
+  outline: 0;
+}
+
+.ngg-comp-picker-grid button:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+.ngg-comp-picker-grid img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.ngg-comp-picker-grid button.rare img {
+  opacity: 0.7;
+}
+
+.ngg-comp-picker-grid span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-picker-grid button.clear {
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ngg-comp-picker-grid p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==================================================
+   NGG_COMP_V2 — 공통 머리말, 탭, 검색, 표, 챔피언 상세, 프로 조합
+================================================== */
+
+.ngg-comp-search {
+  position: relative;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.ngg-comp-search input {
+  width: 100%;
+  height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  background: rgba(17, 18, 17, 0.92);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.ngg-comp-search input:focus {
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: 0;
+}
+
+.ngg-comp-search ul {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #191a19;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ngg-comp-search li button {
+  width: 100%;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ngg-comp-search li button:hover,
+.ngg-comp-search li button.on {
+  background: #262726;
+}
+
+.ngg-comp-search li img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.ngg-comp-search.small {
+  width: 240px;
+  margin: 0;
+}
+
+.ngg-comp-search.small input {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.ngg-comp-search.small ul {
+  top: 38px;
+}
+
+/* ---------- 거르기 버튼 ---------- */
+
+.ngg-comp-filters {
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  background: #1e1f1e;
+}
+
+.ngg-comp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ngg-comp-pills button,
+.ngg-comp-pills a {
+  height: 34px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ngg-comp-pills button:hover,
+.ngg-comp-pills a:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.ngg-comp-pills .on,
+.ngg-comp-pills button.on:hover,
+.ngg-comp-pills a.on:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #1e1f1e;
+}
+
+.ngg-comp-pills small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+/* ---------- 표 ---------- */
+
+.ngg-comp-table-wrap {
+  overflow-x: auto;
+}
+
+.ngg-comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ngg-comp-table th {
+  height: 52px;
+  padding: 0 20px;
+  background: #292929;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ngg-comp-table th button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.ngg-comp-table th button:hover,
+.ngg-comp-table th button.on {
+  color: #fff;
+}
+
+.ngg-comp-table tbody tr:nth-child(even) {
+  background: #121312;
+}
+
+.ngg-comp-table td {
+  height: 58px;
+  padding: 0 20px;
+  font-size: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ngg-comp-table tbody tr:hover {
+  background: #1d1f1d;
+}
+
+.ngg-comp-table .rank {
+  width: 80px;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.ngg-comp-table .name {
+  text-align: left;
+}
+
+.ngg-comp-table .dim {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.ngg-comp-table td.name a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+}
+
+.ngg-comp-table td.name img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.ngg-comp-table td.name span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ngg-comp-table td.name a:hover strong {
+  text-decoration: underline;
+}
+
+.ngg-comp-table .ngg-comp-rate {
+  justify-content: flex-end;
+}
+
+.ngg-comp-bar {
+  position: relative;
+  width: 150px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: #191a19;
+  vertical-align: middle;
+}
+
+.ngg-comp-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(187, 255, 25, 0.28);
+}
+
+.ngg-comp-bar b {
+  position: relative;
+  padding-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ngg-comp-table-note {
+  margin: 0;
+  padding: 12px 18px 14px;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ---------- 챔피언 상세 ---------- */
+
+.ngg-comp-champ-head {
+  padding: 26px 30px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #111211;
+}
+
+.ngg-comp-champ-head > img {
+  flex: none;
+  border-radius: 10px;
+}
+
+.ngg-comp-champ-head .main {
+  min-width: 0;
+}
+
+.ngg-comp-champ-head h2 {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.ngg-comp-champ-head h2 small {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.ngg-comp-head-stats {
+  margin: 0 0 0 auto;
+  display: flex;
+  gap: 0;
+}
+
+.ngg-comp-head-stats > div {
+  min-width: 112px;
+  padding: 0 22px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.ngg-comp-head-stats dt {
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.ngg-comp-head-stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ngg-comp-head-stats .ngg-comp-rate {
+  font-size: 20px;
+}
+
+.ngg-comp-head-links {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ngg-comp-head-links a {
+  height: 38px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ngg-comp-head-links a:first-child {
+  border-color: #bbff19;
+  background: #bbff19;
+  color: #111;
+}
+
+.ngg-comp-anchors {
+  position: sticky;
+  top: 72px;
+  z-index: 15;
+  margin-top: 4px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  background: #292929;
+}
+
+.ngg-comp-anchors a {
+  height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ngg-comp-anchors a:hover {
+  color: #bbff19;
+}
+
+.ngg-comp-anchors span {
+  margin-left: auto;
+  padding-right: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.ngg-comp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 0 18px;
+  align-items: start;
+}
+
+.ngg-comp-main section,
+.ngg-comp-side section {
+  scroll-margin-top: 130px;
+}
+
+.ngg-comp-runes {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ngg-comp-runes > div {
+  min-width: 0;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid transparent;
+  background: #191a19;
+}
+
+.ngg-comp-runes > div.top {
+  border-color: rgba(187, 255, 25, 0.5);
+}
+
+.ngg-comp-runes .icons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.ngg-comp-runes .icons .ngg-comp-icon {
+  border-radius: 50%;
+}
+
+.ngg-comp-runes strong {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-runes strong em,
+.ngg-comp-runes .num em {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ngg-comp-runes .num {
+  flex: none;
+  text-align: right;
+  font-size: 15px;
+}
+
+.ngg-comp-runes .num b {
+  font-weight: 800;
+}
+
+/* 줄 표 (아이템·주문·맞상대) */
+.ngg-comp-rows > div,
+.ngg-comp-rows > a {
+  min-height: 56px;
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 90px 80px;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ngg-comp-rows.compact > div,
+.ngg-comp-rows.compact > a {
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) 80px 70px;
+}
+
+.ngg-comp-rows > :nth-child(odd):not(.head) {
+  background: #121312;
+}
+
+.ngg-comp-rows > a:hover {
+  background: #1d1f1d;
+}
+
+.ngg-comp-rows > .head {
+  min-height: 40px;
+  background: #1e1f1e;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ngg-comp-rows .head span:first-child,
+.ngg-comp-rows .what {
+  text-align: left;
+}
+
+.ngg-comp-rows .what {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ngg-comp-rows .what strong {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-rows .dim {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.ngg-comp-rows .ngg-comp-bar {
+  justify-self: end;
+}
+
+.ngg-comp-rows .ngg-comp-rate {
+  justify-content: flex-end;
+  font-size: 14px;
+}
+
+.ngg-comp-counter {
+  padding: 16px 22px 6px;
+}
+
+.ngg-comp-counter h3 {
+  margin: 0 0 12px;
+}
+
+.ngg-comp-counter > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ngg-comp-counter a {
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: #191a19;
+}
+
+.ngg-comp-counter a:hover {
+  background: #262726;
+}
+
+.ngg-comp-counter img {
+  border-radius: 50%;
+}
+
+.ngg-comp-counter b {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ngg-comp-counter b.up { color: #6fb4ff; }
+.ngg-comp-counter b.down { color: #ff8b97; }
+
+.ngg-comp-counter p {
+  grid-column: 1 / -1;
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
+}
+
+.ngg-comp-counter + .ngg-comp-rows {
+  margin-top: 12px;
+}
+
+/* 조합 유형 버튼의 색 점, 선택한 유형 설명 */
+.ngg-comp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.ngg-comp-dot.t-0 { background: #ff8b6b; }
+.ngg-comp-dot.t-1 { background: #6fb4ff; }
+.ngg-comp-dot.t-2 { background: #8fe3b0; }
+.ngg-comp-dot.t-3 { background: #f5c451; }
+.ngg-comp-dot.t-4 { background: #c9a2ff; }
+
+.ngg-comp-filters.second {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ngg-comp-typeinfo {
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: #191a19;
+}
+
+.ngg-comp-typeinfo > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.ngg-comp-typeinfo strong {
+  font-size: 15px;
+}
+
+.ngg-comp-typeinfo p {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.ngg-comp-typeinfo dl {
+  margin: 0;
+  display: flex;
+  flex: none;
+}
+
+.ngg-comp-typeinfo dl > div {
+  min-width: 92px;
+  padding: 0 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.ngg-comp-typeinfo dt {
+  margin-bottom: 6px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+}
+
+.ngg-comp-typeinfo dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ngg-comp-build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 32px;
+}
+
+.ngg-comp-build h3:first-child {
+  margin-top: 0;
+}
+
+.ngg-comp-use {
+  min-height: 46px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13px;
+}
+
+.ngg-comp-use > strong {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-use > strong em {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.ngg-comp-use .ngg-comp-rate {
+  min-width: 58px;
+  flex: none;
+  justify-content: flex-end;
+}
+
+.ngg-comp-use.link:hover strong {
+  text-decoration: underline;
+}
+
+.ngg-comp-icon {
+  flex: none;
+  border-radius: 4px;
+  background: #1e1f1e;
+}
+
+.ngg-comp-icon.round {
+  border-radius: 50%;
+}
+
+.ngg-comp-icon.text {
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.ngg-comp-icons {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.ngg-comp-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 18px;
+}
+
+.ngg-comp-pro-games {
+  padding: 14px;
+}
+
+.ngg-comp-pro-games > div {
+  min-height: 56px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-left: 3px solid #ff8b97;
+  background: #191a19;
+  font-size: 13px;
+}
+
+.ngg-comp-pro-games > div.win {
+  border-left-color: #6fb4ff;
+}
+
+.ngg-comp-pro-games > div + div {
+  margin-top: 4px;
+}
+
+.ngg-comp-pro-games > div > b {
+  width: 16px;
+  flex: none;
+  color: #ff8b97;
+}
+
+.ngg-comp-pro-games > div.win > b {
+  color: #6fb4ff;
+}
+
+.ngg-comp-pro-games .who {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ngg-comp-pro-games .who strong,
+.ngg-comp-pro-games .who > em {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-pro-games .vs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.ngg-comp-pro-games .kda {
+  width: 84px;
+  flex: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ngg-comp-pro-games .items {
+  width: 200px;
+}
+
+/* ---------- 프로 조합 ---------- */
+
+.ngg-comp-pick-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ngg-comp-pick-filter .chip {
+  height: 34px;
+  padding: 0 10px 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #bbff19;
+  border-radius: 17px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+}
+
+.ngg-comp-pick-filter .chip img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.ngg-comp-lineups {
+  padding: 14px 18px 18px;
+}
+
+.ngg-comp-count {
+  margin: 0 0 10px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.ngg-comp-lineup {
+  min-height: 70px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #191a19;
+}
+
+.ngg-comp-lineup + .ngg-comp-lineup {
+  margin-top: 4px;
+}
+
+.ngg-comp-lineup .who {
+  width: 380px;
+  min-width: 0;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ngg-comp-lineup .who > b {
+  width: 16px;
+  flex: none;
+  font-size: 13px;
+}
+
+.ngg-comp-lineup .who > b.win { color: #6fb4ff; }
+.ngg-comp-lineup .who > b.lose { color: #ff8b97; }
+
+.ngg-comp-lineup .who > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ngg-comp-lineup .who strong,
+.ngg-comp-lineup .who em {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-lineup .who strong {
+  font-size: 14px;
+}
+
+.ngg-comp-lineup .picks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.ngg-comp-lineup .picks .ngg-comp-type {
+  width: 76px;
+  height: 26px;
+  margin-right: 6px;
+  padding: 0;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.ngg-comp-lineup .picks img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.ngg-comp-lineup .picks.opp {
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.ngg-comp-lineup .picks.opp em {
+  max-width: 150px;
+  margin-right: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ngg-comp-lineup .picks.opp img {
+  width: 30px;
+  height: 30px;
+  opacity: 0.7;
+}
+
+.ngg-comp-lineup .links {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.ngg-comp-lineup .links a {
+  height: 30px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 12px;
+}
+
+.ngg-comp-lineup .links a:hover {
+  border-color: #fff;
+}
+
+.ngg-comp-more {
+  width: 100%;
+  height: 42px;
+  margin-top: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+}
+
+a.ngg-comp-champ {
+  color: #fff;
+}
+
+a.ngg-comp-champ:hover strong {
+  text-decoration: underline;
+}
+
+/* ---------- NGG_POS_ICON_V1 / 팀 로고 / 챔피언 큰 그림 ---------- */
+
+.ngg-pos {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+
+.ngg-pos i {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.ngg-comp-team-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  object-fit: contain;
+}
+
+.ngg-comp-team-logo.small {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.ngg-comp-champ-head {
+  position: relative;
+  overflow: hidden;
+}
+
+.ngg-comp-champ-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ngg-comp-champ-head .splash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: center 22% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.55) 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.55) 100%);
+  opacity: 0.55;
+}
+
+.ngg-comp-champ-head {
+  min-height: 190px;
+}
+
+.ngg-comp-head-stats > div {
+  background: rgba(17, 18, 17, 0.72);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* ---------- 모바일 ---------- */
+
+@media (max-width: 720px) {
+  .ngg-comp-hero {
+    height: 420px;
+  }
+
+  .ngg-comp-hero-content {
+    padding-top: 112px;
+  }
+
+  .ngg-comp-hero-content h1 {
+    font-size: 23px;
+  }
+
+  .ngg-comp-section {
+    margin-top: -150px;
+    padding-bottom: 90px;
+  }
+
+  .ngg-comp-inner {
+    width: calc(100% - 24px);
+  }
+
+  .ngg-comp-search input {
+    height: 46px;
+  }
+
+  .ngg-comp-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ngg-comp-add-enemy {
+    height: 44px;
+  }
+
+  .ngg-comp-head-stats {
+    width: 100%;
+    margin: 0;
+  }
+
+  .ngg-comp-head-stats > div {
+    min-width: 0;
+    flex: 1;
+    padding: 0 4px;
+  }
+
+  .ngg-comp-head-stats > div:first-child {
+    border-left: 0;
+  }
+
+  .ngg-comp-head-stats dd,
+  .ngg-comp-head-stats .ngg-comp-rate {
+    font-size: 15px;
+  }
+
+  .ngg-comp-anchors {
+    padding: 0 4px;
+    overflow-x: auto;
+  }
+
+  .ngg-comp-anchors a {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
+  .ngg-comp-anchors span {
+    display: none;
+  }
+
+  .ngg-comp-layout,
+  .ngg-comp-runes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ngg-comp-rows > div,
+  .ngg-comp-rows > a {
+    padding: 0 12px;
+    grid-template-columns: minmax(0, 1fr) 84px 58px;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .ngg-comp-rows:not(.compact) > * > :nth-child(3) {
+    display: none;
+  }
+
+  .ngg-comp-rows.compact > div,
+  .ngg-comp-rows.compact > a {
+    grid-template-columns: minmax(0, 1fr) 60px 58px;
+  }
+
+  .ngg-comp-counter {
+    padding: 14px 12px 4px;
+  }
+
+  .ngg-comp-typeinfo {
+    padding: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ngg-comp-typeinfo dl {
+    width: 100%;
+  }
+
+  .ngg-comp-typeinfo dl > div {
+    min-width: 0;
+    flex: 1;
+    padding: 0 4px;
+  }
+
+  .ngg-comp-pro-games {
+    padding: 8px;
+  }
+
+  .ngg-comp-filters {
+    padding: 12px 14px;
+  }
+
+  .ngg-comp-pills button,
+  .ngg-comp-pills a {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .ngg-comp-table th,
+  .ngg-comp-table td {
+    padding: 0 8px;
+  }
+
+  .ngg-comp-table th:nth-child(4),
+  .ngg-comp-table td:nth-child(4),
+  .ngg-comp-table th:nth-child(5),
+  .ngg-comp-table td:nth-child(5),
+  .ngg-comp-table th:nth-child(7),
+  .ngg-comp-table td:nth-child(7) {
+    display: none;
+  }
+
+  .ngg-comp-table .rank {
+    width: 30px;
+  }
+
+  .ngg-comp-bar {
+    width: 84px;
+  }
+
+  .ngg-comp-champ-head {
+    padding: 16px 14px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .ngg-comp-champ-head > img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ngg-comp-champ-head h2 {
+    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 22px;
+  }
+
+  .ngg-comp-head-links {
+    width: 100%;
+    margin-left: 0;
+    flex-direction: row;
+  }
+
+  .ngg-comp-head-links a {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .ngg-comp-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+
+  .ngg-comp-build > div + div h3:first-child {
+    margin-top: 22px;
+  }
+
+  .ngg-comp-use .ngg-comp-bar {
+    width: 70px;
+  }
+
+  .ngg-comp-pro-games > div {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .ngg-comp-pro-games .who {
+    flex-basis: calc(100% - 130px);
+  }
+
+  .ngg-comp-pro-games .kda {
+    width: auto;
+    margin-left: 26px;
+  }
+
+  .ngg-comp-pro-games .items {
+    width: auto;
+  }
+
+  .ngg-comp-lineups {
+    padding: 12px 10px 14px;
+  }
+
+  .ngg-comp-lineup {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px;
+  }
+
+  .ngg-comp-lineup .who {
+    width: 100%;
+  }
+
+  .ngg-comp-lineup .picks img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ngg-comp-lineup .picks .ngg-comp-type {
+    width: 64px;
+    margin-right: 2px;
+  }
+
+  .ngg-comp-lineup .picks.opp {
+    flex-basis: 100%;
+  }
+
+  .ngg-comp-lineup .links {
+    margin-left: auto;
+  }
+
+  .ngg-comp-board,
+  .ngg-comp-card-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .ngg-comp-card-title {
+    padding: 0 14px;
+  }
+
+  .ngg-comp-slots {
+    gap: 5px;
+  }
+
+  .ngg-comp-slot {
+    padding: 9px 2px 8px;
+  }
+
+  .ngg-comp-slot img,
+  .ngg-comp-slot-empty {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ngg-comp-slot strong {
+    font-size: 11px;
+  }
+
+  .ngg-comp-numbers {
+    grid-template-columns: 1fr;
+  }
+
+  .ngg-comp-numbers > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 10px;
+  }
+
+  .ngg-comp-numbers strong {
+    margin: 0;
+    font-size: 18px;
+    text-align: right;
+  }
+
+  .ngg-comp-numbers .ngg-comp-rate {
+    grid-column: 1 / -1;
+  }
+
+  .ngg-comp-lengths {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .ngg-comp-champ {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .ngg-comp-champ > div:last-child {
+    display: none;
+  }
+
+  .ngg-comp-lanes .ngg-comp-rate {
+    width: auto;
+  }
+
+  .ngg-comp-lanes > div {
+    flex-wrap: wrap;
+  }
+
+  .ngg-comp-game-row em {
+    width: 84px;
+  }
+
+  .ngg-comp-game-row img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ngg-comp-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .ngg-comp-picker {
+    max-height: 86dvh;
+  }
+
+  .ngg-comp-picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  }
+}

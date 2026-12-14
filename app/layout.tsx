@@ -22,6 +22,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      <head>
+        {/* NGG_ADSENSE_V1 */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1247985291683890"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className={notoSansKR.variable}>
         {children}
         <FloatingActions />
